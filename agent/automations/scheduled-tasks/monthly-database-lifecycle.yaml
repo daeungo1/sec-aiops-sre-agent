@@ -1,0 +1,9 @@
+metadata:
+  name: monthly-database-lifecycle
+spec:
+  description: Monthly database version and support-date check, day 1 at 10:00 KST
+  schedule: 0 1 1 * *
+  handlingAgent: change-manager
+  prompt: 관리 대상 리소스 그룹의 MySQL 서버를 모두 찾아 mysql-upgrade-assessment Skill에 따라 버전, 지원 종료일, 업그레이드가 필요한지 점검해 주세요. 필요한 서버는 변경 정책의 변경 시간에 맞춘 계획 초안까지 작성해 주세요.
+  enabled: true
+  mode: review

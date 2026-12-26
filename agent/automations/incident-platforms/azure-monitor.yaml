@@ -1,4 +1,0 @@
-name: azure-monitor
-spec:
-  platformType: AzMonitor
-  displayName: Azure Monitor Alerts

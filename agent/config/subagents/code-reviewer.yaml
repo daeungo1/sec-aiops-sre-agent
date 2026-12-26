@@ -2,13 +2,13 @@ metadata:
   name: code-reviewer
 spec:
   instructions: subagents/code-reviewer.instructions.md
-  handoffDescription: Reviews infrastructure and application pull requests for security, reliability and cost risk, and comments on the PR.
+  handoffDescription: Reviews infrastructure and application pull requests or diffs for security, reliability and cost risk.
   handoffs: []
   tools:
-  - FindConnectedGitHubRepo
-  - FetchGithubIssue
-  - CreateGithubIssueComment
   - SearchMemory
+  mcpTools:
+  - learn-docs_microsoft_docs_search
+  - learn-docs_microsoft_docs_fetch
   agentType: Autonomous
   temperature: 0.1
   enableSkills: true
