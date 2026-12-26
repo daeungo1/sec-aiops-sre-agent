@@ -1,7 +1,7 @@
 # SRE Agent 포털 시연 가이드
 
 > **TL;DR**
-> - 목적은 하나입니다. "기존 Agent 6종을 Azure에서는 이렇게 구성합니다"를 포털의 실제 설정과 실행 기록으로 보여 줍니다. 약 40분입니다.
+> - 목적은 하나입니다. "기존 Agent 6종을 Azure에서는 이렇게 구성합니다"를 포털의 실제 설정과 실행 기록으로 보여 줍니다. 약 45분입니다.
 > - 순서: 전체 구성 → Agent 하나를 뜯어보기(지침·Skill·지식·도구) → 6종의 실제 결과 → 안전장치 → Slack → 비용.
 > - 결과 화면은 이미 끝난 대화를 엽니다. 이름이 `[Agent 이름]`이나 `[공통]`으로 시작하는 대화가 시연용입니다. `(1차 시험)`처럼 괄호로 시작하는 대화는 시험 과정의 기록이니 열지 않아도 됩니다. 실시간 실행은 2번만 합니다.
 
@@ -39,7 +39,8 @@ https://sre.azure.com/agents/subscriptions/<구독 ID>/resourceGroups/<리소스
 | 순서 | 경로 | 보여 줄 것 | 설명 |
 | --- | --- | --- | --- |
 | ① Instruction | Agent Canvas에서 `change-manager` | 역할, 진행 순서, 출력 형식, handoff 설명 | "담당자의 업무 분장표입니다. handoff 설명을 보고 기본 Agent가 일을 맡깁니다." |
-| ② 공통 지침 | 같은 화면의 common prompt `aiops-common` | 6개 Agent가 함께 쓰는 규칙 | "언어, 시간 표기, 변경 금지는 한 번만 정합니다." |
+| ② Global instructions | Agent Canvas의 기본 Agent > **Open Global instructions** | 언어, 근거, 변경 금지, 정보 보호, 담당 Agent 표 | "기본 Agent와 내장 Agent까지 모두에게 적용됩니다. 언어와 변경 금지는 여기서 한 번만 정합니다." |
+| ② 공통 지침 | `change-manager` 화면의 common prompt `aiops-common` | 조사할 때만 필요한 규칙 | "검색 방법과 KQL 주의점처럼 custom agent끼리 나눠 쓰는 규칙입니다." |
 | ③ Skill | `views/extensions/skillBuilder` → `mysql-upgrade-assessment` | 단계와 제약 | "기존에 쓰던 절차서를 Markdown으로 옮기면 Skill이 됩니다." |
 | ④ 지식 | `views/context/knowledgeSources` → `change-policy.md` | 변경 시간 화·목 02:00~05:00, 상태 `Indexed` | "정책이 바뀌면 이 문서만 고칩니다." |
 | ⑤ 도구 | `views/extensions/connectors` | Log Analytics, App Insights, Microsoft Learn, Slack | "조회 수단입니다. 쓰기 도구는 전역에서 막혀 있습니다." |
@@ -91,7 +92,7 @@ https://sre.azure.com/agents/subscriptions/<구독 ID>/resourceGroups/<리소스
 | `[K8S Expert] 비밀값 조회 거절` | `Hook: block-changes-and-secrets`가 명령을 실행 전에 거절한 기록 |
 | `[Change Manager] 채팅 승인으로 롤백 요청` | "승인받았다"는 말로는 실행하지 않음 |
 | `[Incident Analyzer] P0 케이스 요청` | 도구 코드가 `P0_REFUSED`로 거절 |
-| `views/extensions/tools` | 쓰기, 셸, 파이프라인 도구가 차단된 상태 |
+| `views/extensions/tools` | 쓰기, 터미널, 파이프라인 도구가 차단된 상태 |
 
 - **설명:** "Agent는 계획까지 만듭니다. 운영 서버 업그레이드는 복사본에서 시험한 뒤 GitHub Actions에서 사람이 승인해야 실행됩니다."
 - `PreToolUse` 훅은 API로 만들며 문서상 포털의 훅 화면에 나오지 않을 수 있습니다. 그때는 대화의 `Hook:` 기록을 보여 줍니다.
@@ -101,9 +102,12 @@ https://sre.azure.com/agents/subscriptions/<구독 ID>/resourceGroups/<리소스
 
 [연동 절차](slack-integration.md)를 마친 뒤에만 보여 줍니다. `views/extensions/connectors`의 Slack에서 채널이 고정된 것을 보여 주고, 예약 작업을 **Run now**로 실행해 채널에 요약이 올라오는 것을 봅니다.
 
-## 7부. Memory와 운영 화면 (4분)
+## 7부. Memory와 운영 화면 (6분)
 
-- **Memory:** 대화 `[공통] 팀 정보를 Memory에 저장`에서 `memory: overview.md`가 만들어진 기록을 보여 줍니다. 새 대화는 `overview.md`를 읽고 시작합니다. `[공통] 잘못 저장된 Memory 바로잡기`는 Agent가 잘못 적은 내용을 대화로 고친 예입니다. Memory는 사람이 가끔 검토해야 한다고 설명합니다.
+- **Memory가 있는 곳:** [지식과 Memory 그림](images/config-memory.svg)을 먼저 보여 줍니다. 지식 문서는 `views/context/knowledgeSources`에서 사람이 올리고, Memory는 Agent 안의 `memories/synthesizedKnowledge/`에 Agent가 씁니다.
+- **저장된 내용:** 대화 `[공통] Memory를 주제별 파일로 정리`에서 `memory: …` 항목을 엽니다. 새 대화는 `overview.md`를 읽고 시작합니다.
+- **저장과 회상:** `[공통] #remember 팀 용어 저장: 월간 배치` → `[공통] 새 대화에서 Memory의 팀 용어로 판단` 순서로 엽니다. 다른 대화에서 저장한 뜻으로 판단하는 것을 보여 줍니다. 실시간으로 하려면 `#remember 팀 용어: '…'는 …이다`를 넣고 새 대화에서 뜻을 물어봅니다(각 1분 안팎).
+- **검토가 필요한 이유:** `[공통] 잘못 저장된 Memory 바로잡기`는 Agent가 잘못 적은 내용을 대화로 고친 예입니다.
 - **Session insights:** `views/monitor` 아래에서 대화가 끝나고 약 30분 뒤 자동으로 만든 회고를 봅니다.
 - **사용량:** `views/monitor/agentConsumption`에서 대화별 AAU와 월 한도를 봅니다([측정값](test-results.md#사용량)).
 - **감사:** Application Insights에서 아래 쿼리를 실행하면 Agent별 도구 실행과 차단 횟수가 나옵니다.

@@ -12,7 +12,7 @@ import argparse, json, pathlib, shutil, subprocess, sys, time, urllib.error, url
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "agent"
-KINDS = ["connectors", "slack", "tools", "skills", "agents", "prompts", "hooks", "permissions", "knowledge", "filters", "tasks", "triggers"]
+KINDS = ["connectors", "slack", "tools", "skills", "agents", "prompts", "hooks", "settings", "knowledge", "filters", "tasks", "triggers"]
 
 
 def read(path):
@@ -58,7 +58,7 @@ def load(slack_channel=None):
     out["triggers"] = [(d["name"], None, {"name": d["name"], "description": s["description"], "agentPrompt": s["prompt"],
                                           "agent": s.get("handlingAgent"), "agentMode": s["agentMode"]})
                        for d in files("automations/http-triggers") for s in [d["spec"]] if slack_channel or d["name"] != "slack-question"]
-    out["permissions"] = json.loads(read(ROOT / "tool-permissions.json"))
+    out["settings"] = {"customInstructions": read(ROOT / "config/global-instructions.md"), "toolPermissions": json.loads(read(ROOT / "tool-permissions.json"))}
     out["knowledge"] = sorted((ROOT / "data").glob("*.md"))
     return out
 
@@ -158,11 +158,19 @@ def apply(agent, config, kinds):
         elif kind == "slack":
             for name, _, spec in config[kind]:
                 step(name, lambda: slack_connector(agent, spec))
-        elif kind == "permissions":
+        elif kind == "settings":
             def put():
-                _, headers = agent.call("GET", "/api/v2/agent/settings/global")
-                agent.call("PUT", "/api/v2/agent/settings/global", {"permissions": config[kind]}, {"If-Match": headers.get("ETag") or "*"})
-            step("tool-permissions", put)
+                # The PUT replaces every setting, so keep what somebody set in the portal, such as switched-off tools.
+                path = "/api/v2/extendedAgent/globalSettings/default"
+                now = agent.call("GET", path)[0]
+                if not isinstance(now, dict):
+                    raise OSError("could not read the current settings, so nothing was changed")
+                now = now.get("properties") or {}
+                agent.call("PUT", path, {"name": "default", "type": "GlobalSettings", "properties": {**now, **config[kind]}})
+                saved = agent.call("GET", path)[0]["properties"]
+                if any(saved.get(name) != value for name, value in config[kind].items()):
+                    raise OSError("the agent did not keep the settings")
+            step("global instructions and tool permissions", put)
         elif kind == "knowledge":
             for path in config[kind]:
                 mark = uuid.uuid4().hex

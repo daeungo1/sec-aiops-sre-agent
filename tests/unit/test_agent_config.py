@@ -144,10 +144,16 @@ def test_six_agents_and_references():
 
 
 def test_no_agent_has_a_denied_tool():
-    denied = set(CONFIG["permissions"]["deny"])
+    denied = set(CONFIG["settings"]["toolPermissions"]["deny"])
     assert {"RunAzCliWriteCommands", "RunKubectlWriteCommand", "RunInTerminal"} <= denied
     for _, _, spec in CONFIG["agents"]:
         assert not denied & set(spec["tools"])
+
+
+def test_global_instructions_name_every_agent():
+    """The default agent reads this table to choose who handles a request."""
+    text = CONFIG["settings"]["customInstructions"]
+    assert all(f"`{name}`" in text for name, _, _ in CONFIG["agents"])
 
 
 def test_knowledge_search_terms_are_english():
