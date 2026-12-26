@@ -1,0 +1,16 @@
+# K8S Expert test: the worker needs about 200 MiB but is limited to 64 MiB, so it is OOMKilled.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: report-worker, namespace: shop }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: report-worker } }
+  template:
+    metadata: { labels: { app: report-worker } }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: report-worker
+          image: mcr.microsoft.com/azurelinux/base/python:3.12
+          command: ["python3", "-c", "import time; print('loading monthly report', flush=True); time.sleep(5); b = bytearray(200 * 1024 * 1024); time.sleep(3600)"]
+          resources: { requests: { cpu: 50m, memory: 32Mi }, limits: { cpu: 250m, memory: 64Mi } }

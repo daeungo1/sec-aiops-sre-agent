@@ -1,0 +1,10 @@
+metadata:
+  name: azure-resource-review
+  description: Inventory Azure resources and find security exposure and idle resources in a resource group.
+  spec:
+    tools:
+    - RunAzCliReadCommands
+    - QueryLogAnalyticsByWorkspaceId
+    - SearchMemory
+skillContent: skills/azure-resource-review.md
+additionalFiles: []

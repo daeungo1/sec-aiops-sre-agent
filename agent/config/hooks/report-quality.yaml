@@ -1,0 +1,13 @@
+metadata:
+  name: report-quality
+spec:
+  eventType: Stop
+  activationMode: always
+  description: Require evidence and an unverified section in incident reports.
+  hook:
+    type: prompt
+    prompt: |
+      If the response is an incident analysis or change assessment, check that (1) each root-cause claim cites a command or query result and (2) unverified items are listed or explicitly stated as none. Reply {"ok": true} when both hold or the response is another kind of answer. Otherwise reply {"ok": false, "reason": "<what is missing>"}.
+    timeout: 30
+    failMode: allow
+    maxRejections: 2

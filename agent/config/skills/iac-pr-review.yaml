@@ -1,0 +1,10 @@
+metadata:
+  name: iac-pr-review
+  description: Review infrastructure-as-code and Kubernetes pull requests for security, reliability and cost risk.
+  spec:
+    tools:
+    - FindConnectedGitHubRepo
+    - FetchGithubIssue
+    - CreateGithubIssueComment
+skillContent: skills/iac-pr-review.md
+additionalFiles: []

@@ -1,0 +1,5 @@
+{
+  "allow": ["GetAzCliHelp", "RunAzCliReadCommands", "RunKubectlReadCommand", "QueryLogAnalyticsByWorkspaceId", "SearchMemory", "BuildSupportCaseDraft"],
+  "ask": ["CreateGithubIssueComment"],
+  "deny": ["RunAzCliWriteCommands", "RunKubectlWriteCommand"]
+}

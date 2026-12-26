@@ -1,0 +1,16 @@
+metadata:
+  name: k8s-expert
+spec:
+  instructions: subagents/k8s-expert.instructions.md
+  handoffDescription: Diagnoses AKS cluster and workload problems with read-only kubectl and Container Insights.
+  handoffs: []
+  tools:
+  - RunAzCliReadCommands
+  - QueryLogAnalyticsByWorkspaceId
+  - SearchMemory
+  - RunKubectlReadCommand
+  agentType: Autonomous
+  temperature: 0.1
+  enableSkills: true
+  allowedSkills:
+  - aks-workload-diagnosis

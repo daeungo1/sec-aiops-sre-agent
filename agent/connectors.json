@@ -1,0 +1,9 @@
+{
+  "toggles": {
+    "enableLogAnalyticsConnector": true,
+    "lawResourceId": "${WORKSPACE_ID}",
+    "enableAzureMonitorConnector": true,
+    "azureMonitorLookbackDays": 7
+  },
+  "connectors": []
+}
