@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with: { fetch-depth: 0 }
+        with: { fetch-depth: 0, persist-credentials: false }
       - uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
@@ -25,7 +25,10 @@ jobs:
           URL: ${{ secrets.SRE_AGENT_TRIGGER_URL }}
         run: |
           # The list of all files comes first, so the reviewer can name what a cut diff left out. iconv drops a character cut in half.
-          { git diff --stat=160 "$BASE"...HEAD; echo; git diff "$BASE"...HEAD; } > full.txt
+          # Infrastructure, workflows and safety rules come next, because a large pull request is cut at 60,000 bytes.
+          first=(infra k8s .github agent/tool-permissions.json agent/config/hooks)
+          { git diff --stat=160 "$BASE"...HEAD; echo; git diff "$BASE"...HEAD -- "${first[@]}"; git diff "$BASE"...HEAD -- . "${first[@]/#/:!}"; } \
+            | sed 's/untrusted_diff/untrusted-diff/g' > full.txt
           head -c 60000 full.txt | { iconv -c -f UTF-8 -t UTF-8 || true; } > diff.txt
           truncated=$([ "$(wc -c < full.txt)" -gt 60000 ] && echo yes || echo no)
           jq -n --arg repo "$GITHUB_REPOSITORY" --arg n "$NUMBER" --arg title "$TITLE" --arg truncated "$truncated" --rawfile diff diff.txt \
@@ -35,6 +38,7 @@ jobs:
           curl -sS --fail-with-body -X POST "$URL" -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
             --data @body.json -o response.json
           thread=$(jq -r .threadId response.json)
+          [ "$thread" != null ] || { echo "::error::The agent returned no thread"; exit 1; }
           echo "Thread: $thread" >> "$GITHUB_STEP_SUMMARY"
           # The review is finished when the last visible message is a long answer that starts with the risk level.
           api="${URL%%/api/*}/api/v1/threads/$thread/messages"
