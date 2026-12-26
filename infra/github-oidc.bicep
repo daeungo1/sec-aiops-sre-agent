@@ -67,7 +67,20 @@ resource mysqlOperator 'Microsoft.Authorization/roleDefinitions@2022-04-01' = if
           'Microsoft.DBforMySQL/checkNameAvailability/action'
           'Microsoft.Resources/subscriptions/resourceGroups/read'
         ]
-        notActions: []
+        // The upgrade never needs these. Deleting a server stays allowed, because the rehearsal removes its own copy:
+        // both environments therefore need a reviewer. For real use, give the rehearsal its own identity and resource group.
+        notActions: [
+          'Microsoft.DBforMySQL/flexibleServers/administrators/write'
+          'Microsoft.DBforMySQL/flexibleServers/administrators/delete'
+          'Microsoft.DBforMySQL/flexibleServers/firewallRules/write'
+          'Microsoft.DBforMySQL/flexibleServers/firewallRules/delete'
+          'Microsoft.DBforMySQL/flexibleServers/databases/write'
+          'Microsoft.DBforMySQL/flexibleServers/databases/delete'
+          'Microsoft.DBforMySQL/flexibleServers/privateEndpointConnections/write'
+          'Microsoft.DBforMySQL/flexibleServers/privateEndpointConnections/delete'
+          'Microsoft.DBforMySQL/flexibleServers/privateEndpointConnectionsApproval/action'
+          'Microsoft.DBforMySQL/flexibleServers/detachVNet/action'
+        ]
       }
     ]
   }

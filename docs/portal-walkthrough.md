@@ -29,7 +29,7 @@ https://sre.azure.com/agents/subscriptions/<구독 ID>/resourceGroups/<리소스
 
 ![Agent 6종 구성](images/six-agents.svg)
 
-- **보여 줄 것:** custom agent 6개와, 여기에 연결된 응답 계획 3개·예약 작업 3개.
+- **보여 줄 것:** custom agent 6개와, 여기에 연결된 응답 계획 8개·예약 작업 3개.
 - **설명:** "역할별로 나눈 Agent 6종을 Azure에서는 SRE Agent 1개 안의 custom agent 6개로 구성합니다. 실행 환경, 대화 기록, 기억, 알림 수신은 SRE Agent가 맡습니다. 우리는 역할과 절차만 정의합니다."
 
 ## 2부. Agent 하나를 뜯어보기: `change-manager` (10분)
@@ -62,6 +62,18 @@ https://sre.azure.com/agents/subscriptions/<구독 ID>/resourceGroups/<리소스
 알림에서 시작한 대화는 `views/incidents`에도 있습니다. 응답 계획(`views/incidents/triggersAndResponsePlans`)을 함께 열어 "알림 이름과 심각도로 담당 Agent를 고릅니다"라고 설명합니다.
 
 ![알림부터 보고서까지](images/alert-timeline.svg)
+
+### Azure Monitor로 넓힌 장면
+
+| 열어 볼 대화 | 핵심 장면 |
+| --- | --- |
+| `[SRE Agent] 응답 지연` | 오류가 없는데도 호출 추적으로 느린 곳이 결제 서비스임을 찾음. p95 차트 포함 |
+| `[Change Manager] 감지된 DB 변경` | 변경 시간과 승인 경로를 팀 정책과 비교해 "정책 위반"으로 판정 |
+| `[CSP Expert] 네트워크 규칙 변경` | 규칙이 실제로 적용되는지 확인하고 "위험 없음"으로 판정 |
+| `[Incident Analyzer] 주문 API 5xx: 추적 데이터와 배포 시각 비교` | 로그, 배포 기록, 호출 추적이 같은 원인을 가리킴 |
+| `[Code Reviewer] 실제 GitHub PR` | 이 저장소의 PR에서 삭제 위험을 찾음 |
+
+사람용 화면은 Azure Portal의 **Monitor > Workbooks > AIOps overview**입니다. 알림마다 누가 무엇을 하는지는 [Azure Monitor 연결](azure-monitor.md)에 있습니다.
 
 ## 4부. 기본 Agent가 담당자를 고르는 모습 (3분)
 
@@ -113,4 +125,4 @@ customEvents
 | 관리자가 승인하면 쓰기가 되나요? | SRE Agent 관리자는 자기 권한으로 쓰기를 승인할 수 있습니다. 그래서 읽기 역할만 믿지 않고 도구 정책에서도 차단했습니다. |
 | 데이터는 한국에 있나요? | 대화와 파일은 Agent 리전(Korea Central)에 저장됩니다. 모델 추론은 한국 밖에서 처리될 수 있습니다. 실제 데이터를 쓰기 전에 고객의 보안 기준을 확인해야 합니다. |
 | Slack에서 쓸 수 있나요? | 보고는 Slack 커넥터로, 질문은 Logic App과 HTTP trigger로 받습니다. 진행 표시나 사용자별 권한이 필요하면 전용 Gateway를 만듭니다. |
-| 틀린 답은 어떻게 막나요? | 계산은 코드 훅이 다시 하고, 근거가 없는 보고서는 돌려보냅니다. 정답을 아는 시나리오 16개로 다시 시험합니다. |
+| 틀린 답은 어떻게 막나요? | 계산은 코드 훅이 다시 하고, 근거가 없는 보고서는 돌려보냅니다. 정답을 아는 시나리오 19개로 다시 시험합니다. |

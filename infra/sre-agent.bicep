@@ -1,4 +1,5 @@
-// One Azure SRE Agent for the six AIOps custom agents. Read-only on the monitored resource group.
+// One Azure SRE Agent for the six AIOps custom agents. Reads the monitored resource group. The only role with writes is
+// Monitoring Contributor, which the agent needs to acknowledge alerts; tool policy and hooks block its other writes.
 targetScope = 'resourceGroup'
 
 param location string = resourceGroup().location

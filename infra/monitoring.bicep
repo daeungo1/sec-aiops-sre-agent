@@ -192,5 +192,4 @@ resource workbook 'Microsoft.Insights/workbooks@2023-06-01' = {
   }
 }
 
-output shopInsightsConnectionString string = shopInsights.properties.ConnectionString
 output shopInsightsName string = shopInsights.name

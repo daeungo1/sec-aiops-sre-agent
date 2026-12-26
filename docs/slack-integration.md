@@ -3,7 +3,7 @@
 > **TL;DR**
 > - **보고(Agent → Slack)**: SRE Agent의 관리형 Slack 커넥터를 씁니다. Slack 앱을 따로 등록하지 않고 포털에서 한 번 로그인합니다. 채널은 서버 쪽에서 고정합니다.
 > - **질문(Slack → Agent)**: Logic App이 1분마다 채널을 읽어 `!aiops`로 시작하는 메시지를 HTTP trigger로 보냅니다. 답은 같은 스레드에 달립니다.
-> - **현재 상태(2026-12-26):** 커넥터와 채널 고정까지 만들었고 **Slack 로그인을 기다리고 있습니다.** 메시지 전송과 Logic App은 아직 시험하지 않았습니다.
+> - **현재 상태(2026-12-26):** 커넥터, 채널 고정, HTTP trigger, Logic App(꺼짐)까지 배포했습니다. **Slack 로그인 2곳이 남아** 메시지 전송과 질문은 아직 시험하지 않았습니다.
 
 기준일: 2026-12-26
 
@@ -16,7 +16,7 @@
    ```bash
    python scripts/deploy_agent.py -g "$RESOURCE_GROUP" -n sre-aiops-demo --only slack --slack-channel <채널 ID>
    ```
-3. **사람이 할 일:** 포털의 **Connectors > Slack**(`views/extensions/connectors`)에서 로그인하고 권한을 승인합니다. 상태가 `Connected`가 되어야 합니다. 이 화면에서 채널이 고정된 것(User-defined)도 보여 줄 수 있습니다.
+3. **사람이 할 일:** 포털의 **Connectors > Slack**(`views/extensions/connectors`)에서 로그인하고 권한을 승인합니다. 커넥터가 목록에 보여도 로그인 전일 수 있습니다. **Sign in**을 눌러 상태가 `Connected`로 바뀌고 로그인한 이름이 보여야 끝난 것입니다. 이 화면에서 채널이 고정된 것(User-defined)도 보여 줄 수 있습니다.
 4. 로그인한 뒤 6개 Agent에 Slack 도구와 보고 규칙을 넣습니다.
    ```bash
    python scripts/deploy_agent.py -g "$RESOURCE_GROUP" -n sre-aiops-demo --slack-channel <채널 ID>

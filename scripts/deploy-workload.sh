@@ -25,8 +25,11 @@ fi
 outputs=$(az deployment group show --subscription "$SUBSCRIPTION_ID" -g "$RESOURCE_GROUP" -n aiops-workload --query properties.outputs -o json)
 out() { "$PYTHON" -c 'import json,sys; print(json.load(sys.stdin)[sys.argv[1]]["value"], end="")' "$1" <<<"$outputs"; }
 # Application Insights, control-plane logs and the alerts that start the agents.
-telemetry=$(az deployment group create --subscription "$SUBSCRIPTION_ID" -g "$RESOURCE_GROUP" -n aiops-monitoring -f infra/monitoring.bicep \
-  -p workspaceName="$(out workspaceName)" aksName="$(out aksName)" mysqlName="$(out mysqlName)" --query properties.outputs.shopInsightsConnectionString.value -o tsv | tr -d '\r')
+az deployment group create --subscription "$SUBSCRIPTION_ID" -g "$RESOURCE_GROUP" -n aiops-monitoring -f infra/monitoring.bicep \
+  -p workspaceName="$(out workspaceName)" aksName="$(out aksName)" mysqlName="$(out mysqlName)" -o none
+# Read the connection string directly. As a deployment output it would stay in the deployment history.
+telemetry=$(az resource show --subscription "$SUBSCRIPTION_ID" -g "$RESOURCE_GROUP" -n appi-shop --resource-type Microsoft.Insights/components --query properties.ConnectionString -o tsv | tr -d '\r')
+[[ -n "$telemetry" ]] || { echo "No connection string for appi-shop" >&2; exit 1; }
 if [[ -z "${KUBECTL:-}" ]]; then
   export KUBECONFIG="$PWD/build/kubeconfig"
   az aks get-credentials --subscription "$SUBSCRIPTION_ID" -g "$RESOURCE_GROUP" -n "$(out aksName)" -f "$KUBECONFIG" --overwrite-existing
