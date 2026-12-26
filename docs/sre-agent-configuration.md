@@ -13,10 +13,10 @@
 
 | 번호 | 기능 | 하는 일 | 포털 위치 | 저장소 파일 |
 | --- | --- | --- | --- | --- |
-| 1 | Global instructions | 모든 Agent의 공통 원칙 | Agent Canvas > 기본 Agent > Open Global instructions | `agent/config/global-instructions.md` |
+| 1 | Global instructions | 모든 Agent의 공통 원칙 | Extensions > Global instructions | `agent/config/global-instructions.md` |
 | 2 | Custom agent | 업무별 담당자와 역할 지침 | Agent Canvas | `agent/config/subagents/` |
 | 2 | 공통 지침(common prompt) | 연결한 custom agent의 조사 규칙 | custom agent 편집 화면 | `agent/config/common-prompts/` |
-| 3 | Skill | 업무 절차서 | Extensions > Skill builder | `agent/config/skills/` |
+| 3 | Skill | 업무 절차서 | Extensions > Skills, Skill builder | `agent/config/skills/` |
 | 4 | 지식 문서 | 팀 기준과 과거 장애 | Context > Knowledge sources | `agent/data/` |
 | 5 | Memory | Agent가 스스로 적는 환경 지식 | 대화 기록의 `memory:` 항목 | 대화로 생성([요청문](../agent/config/memory-seed.md)) |
 | 6 | Tool과 Connector | 조회 수단과 외부 연결 | Extensions > Tools, Connectors | `agent/config/tools/`, `agent/config/connectors/` |
@@ -26,9 +26,9 @@
 | 9 | 예약 작업 | 정해진 시각에 시작 | Automation | `agent/automations/scheduled-tasks/` |
 | 10 | HTTP trigger | 외부 시스템이 호출 | Automation | `agent/automations/http-triggers/` |
 
-- 메뉴 이름은 공식 문서를 따랐고 포털에서 직접 대조하지는 못했습니다. 바로 가는 주소는 [포털 시연 가이드](portal-walkthrough.md)에 있습니다.
+- 왼쪽 메뉴 이름(Context, Extensions, Monitor 아래)은 2026-12-27 포털 화면으로 확인했습니다. Incidents와 Automation은 공식 문서를 따랐습니다. 바로 가는 주소는 [포털 시연 가이드](portal-walkthrough.md)에 있습니다.
 - 실행 전 Hook(`block-changes-and-secrets`)은 API로 만들며 포털 Hook 목록에 나오지 않습니다. 대화 기록의 `Hook:` 줄에서 확인합니다.
-- 점선으로 그린 Slack은 구성 파일은 준비돼 있고, 채널에 로그인한 뒤 켭니다([연동 절차](slack-integration.md)).
+- Slack은 채널에 로그인한 뒤 켭니다([연동 절차](slack-integration.md)).
 
 ## 2. 어디에 무엇을 넣을까
 

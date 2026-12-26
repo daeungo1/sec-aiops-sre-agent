@@ -6,9 +6,17 @@
 > - Agent는 조회와 제안만 합니다. 실제 변경은 GitHub Actions에서 사람이 승인한 뒤 실행합니다.
 > - 지우지 않으면 Agent 상시 요금만 월 약 2,920 AAU가 나옵니다. 시험이 끝나면 [정리](#정리)하세요.
 
-![구성도](docs/images/architecture.svg)
+## 전체 아키텍처
 
-![Azure Monitor 알림과 담당 Agent](docs/images/azure-monitor.svg)
+![전체 아키텍처](docs/images/architecture.svg)
+
+왼쪽의 신호가 들어오면 담당 Agent 1명이 배정되고, 오른쪽 자원을 조회해 원인과 근거를 보고합니다. 변경은 사람이 승인한 뒤 GitHub Actions가 실행합니다.
+
+## 전체 workflow
+
+![전체 workflow](docs/images/workflow.svg)
+
+번호별 설명과 Agent 6종 각각의 workflow는 **[그림으로 보는 전체 아키텍처와 workflow](docs/architecture-and-workflow.md)**에 있습니다.
 
 Agent마다 무엇을 어떻게 설정했는지는 **[Agent 6종 구성 방법](docs/six-agents-on-azure.md)**에서, 기능별 역할과 저장 위치는 **[그림으로 보는 SRE Agent 구성](docs/sre-agent-configuration.md)**에서 설명합니다.
 
@@ -27,6 +35,7 @@ Agent마다 무엇을 어떻게 설정했는지는 **[Agent 6종 구성 방법](
 
 | 문서 | 내용 |
 | --- | --- |
+| [그림으로 보는 전체 아키텍처와 workflow](docs/architecture-and-workflow.md) | 전체 구조, 7단계 흐름, Agent 6종의 workflow를 그림 3장으로 설명. **처음이라면 여기부터** |
 | [그림으로 보는 SRE Agent 구성](docs/sre-agent-configuration.md) | 지침, Skill, 지식, Memory, 도구, 통제가 어디에 있고 어떻게 연결되는지 그림 6장으로 설명 |
 | [Agent 6종 구성 방법](docs/six-agents-on-azure.md) | 기존 Agent의 역할을 instruction, Skill, 지식, 시작 조건으로 옮기는 방법 |
 | [포털 시연 가이드](docs/portal-walkthrough.md) | SRE Agent 포털에서 하나씩 보여 주는 순서와 설명 문구 |
@@ -109,7 +118,7 @@ tests/      단위 테스트와 E2E 시나리오
 ## 이번 범위에 없는 것
 
 - **다른 변경의 자동화:** 승인 후 실행하는 예제는 MySQL 업그레이드 하나입니다. Kubernetes 롤백 같은 변경은 고객의 배포 파이프라인을 씁니다.
-- **원본 MySQL 서버의 업그레이드:** 되돌릴 수 없어 실행하지 않았습니다. 복원한 사본에서 같은 명령으로 8.4까지 올려 봤습니다. `mysql-upgrade.yml` 워크플로는 `main`에 병합해야 실행할 수 있어 아직 돌리지 않았습니다.
+- **원본 MySQL 서버의 업그레이드:** 되돌릴 수 없어 실행하지 않았습니다. 복원한 사본에서 같은 명령으로 8.4까지 올려 봤습니다. `mysql-upgrade.yml` 워크플로 전체는 아직 실행하지 않았습니다.
 - **실제 지원 케이스 접수:** `PrepareSupportCase`는 초안만 만들고 접수하지 않습니다. 기존 케이스 목록도 예시 데이터입니다.
 
 ## 정리

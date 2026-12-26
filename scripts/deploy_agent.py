@@ -12,7 +12,7 @@ import argparse, json, pathlib, shutil, subprocess, sys, time, urllib.error, url
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "agent"
-KINDS = ["connectors", "slack", "tools", "skills", "agents", "prompts", "hooks", "settings", "knowledge", "filters", "tasks", "triggers"]
+KINDS = ["connectors", "slack", "tools", "skills", "prompts", "agents", "hooks", "settings", "knowledge", "filters", "tasks", "triggers"]
 
 
 def read(path):
@@ -112,7 +112,12 @@ def telemetry_connectors(agent):
 def slack_connector(agent, spec):
     """Connection, access for the agent, then tools with a fixed channel. A person signs in to Slack once in the portal."""
     base = "/api/v2/connectorV2"
-    agent.call("PUT", f"{base}/connections/slack", {"displayName": "Slack", "connectorName": "slack"})
+    try:  # Keep an existing connection: creating it again could drop the sign-in.
+        agent.call("GET", f"{base}/connections/slack")
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+        agent.call("PUT", f"{base}/connections/slack", {"displayName": "Slack", "connectorName": "slack"})
     agent.call("PUT", f"{base}/connections/slack/accessPolicies/slack-policy")
     operations = [{**o, "userParameters": [{"name": "channel", "value": spec["channel"]}]} for o in spec["operations"]]
     agent.call("PUT", f"{base}/mcpservers/slack", {"properties": {"description": "AIOps Slack channel", "state": "Enabled", "connectors": [

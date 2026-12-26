@@ -14,7 +14,7 @@
 
 | SRE Agent 기능 | 쉽게 말하면 | 이 데모에서 쓴 것 | 포털 경로(Agent 주소 뒤에 붙임) |
 | --- | --- | --- | --- |
-| Global instructions | 모든 Agent가 지키는 원칙. 기본, 내장, custom agent에 모두 적용 | 1개 | Agent Canvas의 기본 Agent > Open Global instructions |
+| Global instructions | 모든 Agent가 지키는 원칙. 기본, 내장, custom agent에 모두 적용 | 1개 | Extensions > Global instructions |
 | Custom agent와 instruction | 담당자와 업무 분장표 | 6개 | `views/workflows/subAgentBuilder` |
 | Skill | 필요할 때만 꺼내 보는 업무 절차서 | 10개 | `views/extensions/skillBuilder` |
 | Knowledge | 팀 규정과 과거 장애 기록. `SearchMemory`로 찾아 인용 | 문서 6개 | `views/context/knowledgeSources` |
