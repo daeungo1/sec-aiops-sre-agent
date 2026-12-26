@@ -1,0 +1,13 @@
+metadata:
+  name: network-exposure
+spec:
+  incidentPlatform: AzMonitor
+  isEnabled: true
+  priorities:
+  - Sev4
+  titleContains: network-exposure
+  handlingAgent: csp-expert
+  agentMode: review
+  maxAutomatedInvestigationAttempts: 1
+  mergeEnabled: true
+  mergeWindowHours: 1

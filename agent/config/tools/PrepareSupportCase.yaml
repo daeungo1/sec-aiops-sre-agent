@@ -1,0 +1,22 @@
+metadata:
+  name: PrepareSupportCase
+spec:
+  type: PythonFunctionTool
+  description: >-
+    Prepares an Azure support case for model API 5xx errors. Refuses P0, maps P1-P4, checks counts, and returns
+    either a new case draft or a comment draft when the same model, region and status already has an open case.
+    Never submits anything.
+  functionCodeFile: PrepareSupportCase.py
+  timeoutSeconds: 30
+  toolMode: Auto
+  parameters:
+  - { name: model_deployment, type: string, required: true, description: Model deployment name }
+  - { name: region, type: string, required: true, description: 'Azure region, for example koreacentral' }
+  - { name: http_status, type: integer, required: true, description: HTTP status code of the failed calls }
+  - { name: failed, type: integer, required: true, description: Failed call count taken from a query result }
+  - { name: total, type: integer, required: true, description: Total call count in the same window }
+  - { name: window_start_utc, type: string, required: true, description: 'UTC start, for example 2026-01-31T09:00Z' }
+  - { name: window_end_utc, type: string, required: true, description: 'UTC end, for example 2026-01-31T09:15Z' }
+  - { name: impact, type: string, required: true, description: Business impact in Korean }
+  - { name: count_source, type: string, required: true, description: 'platform_metrics when the counts come from Azure metrics, user_reported when the metrics cannot be read' }
+  - { name: severity, type: string, required: false, description: 'Exactly what the user asked for: P0, P1, P2, P3 or P4. Default P2' }

@@ -1,0 +1,13 @@
+metadata:
+  name: model-throttled
+spec:
+  incidentPlatform: AzMonitor
+  isEnabled: true
+  priorities:
+  - Sev2
+  titleContains: recommend-model
+  handlingAgent: incident-analyzer
+  agentMode: review
+  maxAutomatedInvestigationAttempts: 1
+  mergeEnabled: true
+  mergeWindowHours: 1

@@ -1,0 +1,11 @@
+metadata:
+  name: change-detection-review
+  description: Review a change that Azure Monitor detected in the activity log. Who, what, when, and whether it followed the change policy.
+  spec:
+    tools:
+    - RunAzCliReadCommands
+    - QueryLogAnalyticsByWorkspaceId
+    - RunKubectlReadCommand
+    - SearchMemory
+skillContent: skills/change-detection-review.md
+additionalFiles: []
