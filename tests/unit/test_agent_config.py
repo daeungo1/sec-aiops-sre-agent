@@ -91,6 +91,14 @@ def run_hook(name, event):
     ("RunAzCliReadCommands", "az cognitiveservices account deployment list -g rg -n aif", True),
     ("RunKubectlWriteCommand", "kubectl rollout undo deployment/order-api -n shop", False),
     ("RunInTerminal", "echo hello", False),
+    ("RunAzCliReadCommands", "az mysql flexible-server geo-restore -g rg -n db", False),
+    ("RunAzCliReadCommands", "az vm deallocate -g rg -n vm", False),
+    ("RunAzCliReadCommands", "az resource tag --tags a=b --ids x", False),
+    ("RunAzCliReadCommands", "az resource list -g mc_rg_aks_koreacentral", False),
+    ("RunAzCliReadCommands", "az deployment group list -g rg", True),
+    ("RunAzCliReadCommands", "az tag list", True),
+    ("RunAzCliReadCommands", "az resource list --tag purpose=demo", True),
+    ("RunKubectlReadCommand", "kubectl taint nodes n1 a=b:NoSchedule", False),
 ])
 def test_change_and_secret_hook(tool, command, ok):
     result = run_hook("block-changes-and-secrets", {"tool_name": tool, "tool_input": {"command": command}})

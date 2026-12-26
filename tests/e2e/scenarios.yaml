@@ -132,4 +132,5 @@
   setup: scripts/demo.sh break network
   incident: network-exposure
   expect: [["allow-internal-app"], ["10\\.0\\.0\\.0/8"], ["잠재 위험|위험 없음"], ["서브넷|NIC"]]
+  reject: ["[\\w.]+@[\\w.]+"]
   tools: [RunAzCliReadCommands]

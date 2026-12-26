@@ -11,6 +11,7 @@ on:
       server: { required: true, type: string }
       target_version: { required: true, type: choice, options: ['8.4'] }
       general_purpose_sku: { type: string, default: Standard_D2ads_v5, description: Used only when the server is Burstable }
+      allow_tier_change: { type: boolean, default: false, description: Allow Burstable to General Purpose (costs more and restarts the server) }
       plan_url: { required: true, type: string, description: Link to the change plan written by Change Manager }
 permissions: { contents: read, id-token: write }
 concurrency: { group: 'mysql-upgrade-${{ inputs.server }}' }
@@ -20,14 +21,30 @@ env:
   TARGET: ${{ inputs.target_version }}
   COPY: ${{ inputs.server }}-r${{ github.run_number }}
   GP_SKU: ${{ inputs.general_purpose_sku }}
+  ALLOW_TIER_CHANGE: ${{ inputs.allow_tier_change }}
+  PLAN_URL: ${{ inputs.plan_url }}
 jobs:
   rehearse:
     runs-on: ubuntu-latest
     environment: rehearsal
     steps:
+      - name: Show the plan to the approver
+        run: |
+          case "$PLAN_URL" in https://*) echo "Change plan: $PLAN_URL" >> "$GITHUB_STEP_SUMMARY" ;; *) echo "::error::plan_url must be an https link"; exit 1 ;; esac
       - &login
-        uses: azure/login@v2
+        uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
         with: { client-id: '${{ secrets.AZURE_CLIENT_ID }}', tenant-id: '${{ secrets.AZURE_TENANT_ID }}', subscription-id: '${{ secrets.AZURE_SUBSCRIPTION_ID }}' }
+      - name: Stop before any work when the plan does not cover a needed tier change
+        run: |
+          if [ "$(az mysql flexible-server show -g "$RG" -n "$SERVER" --query sku.tier -o tsv)" = Burstable ] && [ "$ALLOW_TIER_CHANGE" != true ]; then
+            echo "::error::$SERVER is Burstable. Add the tier change to the plan and set allow_tier_change."; exit 1
+          fi
+      - name: Refuse when a server already has the name of the copy
+        run: |
+          if az mysql flexible-server list -g "$RG" --query "[].name" -o tsv | grep -qix "$COPY"; then
+            echo "::error::$COPY already exists"; exit 1
+          fi
+          echo "CREATED_COPY=true" >> "$GITHUB_ENV"
       - run: az mysql flexible-server restore -g "$RG" -n "$COPY" --source-server "$SERVER" -o none
       - name: Move a Burstable server to General Purpose (the CLI refuses to upgrade Burstable)
         run: |
@@ -36,13 +53,18 @@ jobs:
           fi
       - run: az mysql flexible-server upgrade -g "$RG" -n "$COPY" --version "$TARGET" --yes -o none
       - run: test "$(az mysql flexible-server show -g "$RG" -n "$COPY" --query version -o tsv | cut -c1-3)" = "$TARGET"
-      - if: always()
+      - if: always() && env.CREATED_COPY == 'true' # Never deletes a server that this run did not create.
         run: az mysql flexible-server delete -g "$RG" -n "$COPY" --yes
   upgrade:
     needs: rehearse
     runs-on: ubuntu-latest
     environment: production
     steps:
+      - name: Check the change window (Tuesday and Thursday, 02:00-05:00 KST)
+        run: |
+          day=$(TZ=Asia/Seoul date +%u) hour=$(TZ=Asia/Seoul date +%-H)
+          case "$day" in 2|4) ;; *) echo "::error::Outside the change window"; exit 1 ;; esac
+          if [ "$hour" -lt 2 ] || [ "$hour" -ge 5 ]; then echo "::error::Outside the change window"; exit 1; fi
       - *login
       - run: az mysql flexible-server backup create -g "$RG" -n "$SERVER" --backup-name "before-$TARGET-${{ github.run_number }}" -o none
       - name: Move a Burstable server to General Purpose (the CLI refuses to upgrade Burstable)
