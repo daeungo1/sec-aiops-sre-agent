@@ -5,7 +5,7 @@
 > - 순서: 전체 구성 → Agent 하나를 뜯어보기(지침·Skill·지식·도구) → 6종의 실제 결과 → 안전장치 → Slack → 비용.
 > - 결과 화면은 이미 끝난 대화를 엽니다. 이름이 `[Agent 이름]`이나 `[공통]`으로 시작하는 대화가 시연용입니다. `(1차 시험)`처럼 괄호로 시작하는 대화는 시험 과정의 기록이니 열지 않아도 됩니다. 실시간 실행은 2번만 합니다.
 
-기준일: 2026-12-26. 메뉴 이름은 공식 문서에서 가져왔고 **포털 화면에서 직접 확인하지는 못했습니다.** 왼쪽 메뉴 묶음은 문서마다 `Build + setup`, `Build + configure`, `Builder`로 다릅니다. 아래 주소 뒤에 경로를 붙이면 바로 열립니다.
+기준일: 2026-12-27. Context, Extensions, Monitor 아래의 메뉴 이름은 포털 화면으로 확인했습니다. **Incidents, Automation, Workbook 화면은 직접 확인하지 못했습니다.** 왼쪽 메뉴 묶음은 문서마다 `Build + setup`, `Build + configure`, `Builder`로 다릅니다. 아래 주소 뒤에 경로를 붙이면 바로 열립니다.
 
 ```
 https://sre.azure.com/agents/subscriptions/<구독 ID>/resourceGroups/<리소스 그룹>/providers/Microsoft.App/agents/sre-aiops-demo/<경로>
@@ -20,6 +20,7 @@ https://sre.azure.com/agents/subscriptions/<구독 ID>/resourceGroups/<리소스
 | 하루 전 | 포털에 로그인해 아래 경로를 모두 열어 봄 | 메뉴 이름과 화면이 문서와 다를 수 있습니다. |
 | 하루 전 | 같은 구독의 다른 SRE Agent 확인 | 다른 Agent가 알림을 먼저 가져갈 수 있습니다([겪은 문제](test-results.md#알림을-다른-agent가-가져간-문제)). |
 | 하루 전 | Agent가 저장한 Memory 확인 | 리허설에서 답을 외우면 원인을 너무 쉽게 찾거나, 비밀값 요청을 도구 호출 없이 거절해 훅이 나오지 않을 수 있습니다. |
+| 1시간 전 | AKS와 MySQL이 켜져 있는지 확인: `az aks show`의 `powerState.code`, `az mysql flexible-server show`의 `state` | 밤사이 자동으로 중지된 적이 있습니다. 꺼져 있으면 `az aks start`, `az mysql flexible-server start`로 켭니다. 다시 켠 뒤 로그가 쌓일 시간이 필요합니다. |
 | 30분 전 | `./scripts/demo.sh break oom` | 4부의 실시간 진단에 필요합니다. |
 | 끝난 뒤 | `./scripts/demo.sh restore oom` | 그대로 두면 알림과 토큰 사용이 계속됩니다. |
 
@@ -39,7 +40,7 @@ https://sre.azure.com/agents/subscriptions/<구독 ID>/resourceGroups/<리소스
 | 순서 | 경로 | 보여 줄 것 | 설명 |
 | --- | --- | --- | --- |
 | ① Instruction | Agent Canvas에서 `change-manager` | 역할, 진행 순서, 출력 형식, handoff 설명 | "담당자의 업무 분장표입니다. handoff 설명을 보고 기본 Agent가 일을 맡깁니다." |
-| ② Global instructions | Agent Canvas의 기본 Agent > **Open Global instructions** | 언어, 근거, 변경 금지, 정보 보호, 담당 Agent 표 | "기본 Agent와 내장 Agent까지 모두에게 적용됩니다. 언어와 변경 금지는 여기서 한 번만 정합니다." |
+| ② Global instructions | **Extensions > Global instructions** | 언어, 근거, 변경 금지, 정보 보호, 담당 Agent 표 | "기본 Agent와 내장 Agent까지 모두에게 적용됩니다. 언어와 변경 금지는 여기서 한 번만 정합니다." |
 | ② 공통 지침 | `change-manager` 화면의 common prompt `aiops-common` | 조사할 때만 필요한 규칙 | "검색 방법과 KQL 주의점처럼 custom agent끼리 나눠 쓰는 규칙입니다." |
 | ③ Skill | `views/extensions/skillBuilder` → `mysql-upgrade-assessment` | 단계와 제약 | "기존에 쓰던 절차서를 Markdown으로 옮기면 Skill이 됩니다." |
 | ④ 지식 | `views/context/knowledgeSources` → `change-policy.md` | 변경 시간 화·목 02:00~05:00, 상태 `Indexed` | "정책이 바뀌면 이 문서만 고칩니다." |
