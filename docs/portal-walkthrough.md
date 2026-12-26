@@ -69,6 +69,7 @@ https://sre.azure.com/agents/subscriptions/<구독 ID>/resourceGroups/<리소스
 | --- | --- |
 | `[SRE Agent] 응답 지연` | 오류가 없는데도 호출 추적으로 느린 곳이 결제 서비스임을 찾음. p95 차트 포함 |
 | `[Change Manager] 감지된 DB 변경` | 변경 시간과 승인 경로를 팀 정책과 비교해 "정책 위반"으로 판정 |
+| `[Change Manager] 절차 밖에서 만들고 지운 DB 서버 감지` | 예행연습용 DB를 직접 만들고 지운 것을 찾아 생성, 등급 변경, 삭제 시각을 정리하고 "정책 위반"으로 판정 |
 | `[CSP Expert] 네트워크 규칙 변경` | 규칙이 실제로 적용되는지 확인하고 "위험 없음"으로 판정 |
 | `[Incident Analyzer] 주문 API 5xx: 추적 데이터와 배포 시각 비교` | 로그, 배포 기록, 호출 추적이 같은 원인을 가리킴 |
 | `[Code Reviewer] 실제 GitHub PR` | 이 저장소의 PR에서 삭제 위험을 찾음 |
