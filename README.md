@@ -34,7 +34,7 @@ Agent마다 무엇을 어떻게 설정했는지는 **[Agent 6종 구성 방법](
 
 ## 배포
 
-필요한 것: Bash, Azure CLI, `kubectl`, `kubelogin`, Python 3.10 이상, 구독의 Owner 역할(또는 Contributor와 User Access Administrator).
+필요한 것: Bash, Azure CLI, `kubectl`, `kubelogin`, Python 3.10 이상, 배포할 리소스 그룹의 Contributor와 User Access Administrator 역할(그룹을 새로 만들려면 구독의 Contributor도 필요).
 
 ```bash
 export SUBSCRIPTION_ID=<구독 ID> RESOURCE_GROUP=rg-sec-aiops-sre-agent LOCATION=koreacentral

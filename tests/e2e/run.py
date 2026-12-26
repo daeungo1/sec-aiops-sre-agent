@@ -54,8 +54,8 @@ def tool_evidence(agent, group, threads, limit=240):
 def is_answer(message):
     busy = [k for k, v in message.items() if v and (k.endswith(("Execution", "Result", "ExecutionGroup")))]
     text = (message.get("text") or "").strip()
-    # Automated threads start with the input in brackets, for example [HTTP_TRIGGER_EXECUTION]{...}. That is not an answer.
-    return message["author"]["role"] != "User" and not busy and not message.get("messageType") and bool(text) and not re.match(r"\[[A-Z_]{6,}\]|```incident-alert|Alert received", text)
+    # Automated threads start with the input in brackets, for example [HTTP_TRIGGER_EXECUTION]{...}. A chart is not an answer either.
+    return message["author"]["role"] != "User" and not busy and not message.get("messageType") and bool(text) and not re.match(r"\[[A-Z_]{6,}\]|```(incident-alert|chart-data)|Alert received", text)
 
 
 def wait(agent, thread, limit):

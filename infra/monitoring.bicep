@@ -178,5 +178,19 @@ resource healthAlert 'Microsoft.Insights/activityLogAlerts@2020-10-01' = {
   }
 }
 
+// The same numbers for people: Azure portal > Monitor > Workbooks.
+resource workbook 'Microsoft.Insights/workbooks@2023-06-01' = {
+  name: guid(resourceGroup().id, 'aiops-overview')
+  location: location
+  tags: tags
+  kind: 'shared'
+  properties: {
+    displayName: 'AIOps overview'
+    category: 'workbook'
+    sourceId: law.id
+    serializedData: replace(replace(loadTextContent('workbook.json'), '__INSIGHTS__', shopInsights.id), '__WORKSPACE__', law.id)
+  }
+}
+
 output shopInsightsConnectionString string = shopInsights.properties.ConnectionString
 output shopInsightsName string = shopInsights.name

@@ -4,7 +4,9 @@ targetScope = 'resourceGroup'
 
 param location string = resourceGroup().location
 param agentName string = 'sre-aiops-demo'
-@description('owner/name of the GitHub repository.')
+// New repositories put IDs in the OIDC subject: owner@ownerId/name@repositoryId. Older ones use owner/name.
+// gh api repos/OWNER/NAME --jq '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"' prints the new form. The azure/login step prints the real "subject claim".
+@description('Repository part of the OIDC subject.')
 param repository string
 @description('Also create the identity that can upgrade MySQL servers in this resource group.')
 param allowMySqlUpgrade bool = true

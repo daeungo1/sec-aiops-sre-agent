@@ -10,9 +10,9 @@ jobs:
     if: vars.PR_REVIEW_ENABLED == 'true' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { fetch-depth: 0 }
-      - uses: azure/login@v2
+      - uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -24,12 +24,24 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           URL: ${{ secrets.SRE_AGENT_TRIGGER_URL }}
         run: |
-          git diff "$BASE"...HEAD > full.txt
-          head -c 60000 full.txt > diff.txt
+          # The list of all files comes first, so the reviewer can name what a cut diff left out. iconv drops a character cut in half.
+          { git diff --stat=160 "$BASE"...HEAD; echo; git diff "$BASE"...HEAD; } > full.txt
+          head -c 60000 full.txt | { iconv -c -f UTF-8 -t UTF-8 || true; } > diff.txt
           truncated=$([ "$(wc -c < full.txt)" -gt 60000 ] && echo yes || echo no)
           jq -n --arg repo "$GITHUB_REPOSITORY" --arg n "$NUMBER" --arg title "$TITLE" --arg truncated "$truncated" --rawfile diff diff.txt \
             '{repo:$repo, pr_number:$n, title:$title, truncated:$truncated, diff:$diff}' > body.json
           token=$(az account get-access-token --resource https://azuresre.dev --query accessToken -o tsv)
+          echo "::add-mask::$token"
           curl -sS --fail-with-body -X POST "$URL" -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
             --data @body.json -o response.json
-          jq '{message, threadId}' response.json >> "$GITHUB_STEP_SUMMARY"
+          thread=$(jq -r .threadId response.json)
+          echo "Thread: $thread" >> "$GITHUB_STEP_SUMMARY"
+          # The review is finished when the last visible message is a long answer that starts with the risk level.
+          api="${URL%%/api/*}/api/v1/threads/$thread/messages"
+          for _ in $(seq 40); do
+            sleep 15
+            curl -sS --fail "$api" -H "Authorization: Bearer $token" -o messages.json || continue
+            jq -r '(if type == "array" then . else .value end) | map(select(.author.role != "User") | .text // "") | map(select(contains("위험도") and (startswith("[HTTP") | not))) | last // ""' messages.json > review.md
+            if [ -s review.md ] && [ "$(wc -c < review.md)" -gt 50 ]; then cat review.md >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          done
+          echo "::warning::The review did not finish in 10 minutes. Open the thread in the SRE Agent portal."
