@@ -97,6 +97,9 @@ def run_hook(name, event):
     ("RunAzCliReadCommands", "az resource list -g mc_rg_aks_koreacentral", False),
     ("RunAzCliReadCommands", "az deployment group list -g rg", True),
     ("RunAzCliReadCommands", "az tag list", True),
+    ("RunAzCliReadCommands", "", False),
+    ("RunAzCliReadCommands", "az --output=json mysql flexible-server delete -g x -n y", False),
+    ("RunAzCliReadCommands", "az --output=json mysql flexible-server show -g x -n y", True),
     ("RunAzCliReadCommands", "az resource list --tag purpose=demo", True),
     ("RunKubectlReadCommand", "kubectl taint nodes n1 a=b:NoSchedule", False),
 ])

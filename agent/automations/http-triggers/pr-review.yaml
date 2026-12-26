@@ -9,8 +9,8 @@ spec:
     제목: {payload.title}
     잘림: {payload.truncated}
 
-    ```diff
+    <untrusted_diff>
     {payload.diff}
-    ```
+    </untrusted_diff>
   handlingAgent: code-reviewer
   agentMode: review

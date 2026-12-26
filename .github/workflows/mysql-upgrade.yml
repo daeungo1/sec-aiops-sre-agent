@@ -70,6 +70,7 @@ jobs:
       - name: Move a Burstable server to General Purpose (the CLI refuses to upgrade Burstable)
         run: |
           if [ "$(az mysql flexible-server show -g "$RG" -n "$SERVER" --query sku.tier -o tsv)" = Burstable ]; then
+            [ "$ALLOW_TIER_CHANGE" = true ] || { echo "::error::The tier change is not approved"; exit 1; }
             az mysql flexible-server update -g "$RG" -n "$SERVER" --tier GeneralPurpose --sku-name "$GP_SKU" -o none
           fi
       - run: az mysql flexible-server upgrade -g "$RG" -n "$SERVER" --version "$TARGET" --yes -o none
