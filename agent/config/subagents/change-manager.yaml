@@ -2,14 +2,19 @@ metadata:
   name: change-manager
 spec:
   instructions: subagents/change-manager.instructions.md
-  handoffDescription: Assesses change impact (upgrades, maintenance, configuration) and writes a change plan with rollback. Never executes changes.
+  handoffDescription: Assesses change impact (database upgrades, maintenance, configuration) and writes a change plan with rollback for approval. Never executes changes.
   handoffs: []
   tools:
   - RunAzCliReadCommands
   - QueryLogAnalyticsByWorkspaceId
   - SearchMemory
+  - RunKubectlReadCommand
+  mcpTools:
+  - learn-docs_microsoft_docs_search
+  - learn-docs_microsoft_docs_fetch
   agentType: Autonomous
   temperature: 0.1
   enableSkills: true
   allowedSkills:
   - mysql-upgrade-assessment
+  - change-detection-review

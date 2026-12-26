@@ -1,0 +1,52 @@
+# Sends the diff of a pull request to the pr-review HTTP trigger of the SRE Agent (Code Reviewer).
+# Setup: infra/github-oidc.bicep creates the identity (federated credential, "SRE Agent Standard User" on the agent only). Then set
+# the secrets AZURE_CLIENT_ID, AZURE_TENANT_ID and SRE_AGENT_TRIGGER_URL, and the variable PR_REVIEW_ENABLED=true.
+name: pr-review
+on: pull_request
+permissions: { contents: read, id-token: write }
+jobs:
+  review:
+    # Pull requests from forks get no Azure token.
+    if: vars.PR_REVIEW_ENABLED == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Send the diff
+        env: # The title is untrusted: pass it as data, never inside the script.
+          TITLE: ${{ github.event.pull_request.title }}
+          NUMBER: ${{ github.event.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          URL: ${{ secrets.SRE_AGENT_TRIGGER_URL }}
+        run: |
+          # The list of all files comes first, so the reviewer can name what a cut diff left out. iconv drops a character cut in half.
+          # Infrastructure, workflows and safety rules come next, because a large pull request is cut at 60,000 bytes.
+          # One git diff for each path: a single call sorts by name and ignores the order given here. sed keeps the diff from closing its data tag.
+          first=(infra k8s .github agent/tool-permissions.json agent/config/hooks)
+          { git diff --stat=160 "$BASE"...HEAD; echo; for path in "${first[@]}"; do git diff "$BASE"...HEAD -- "$path"; done; git diff "$BASE"...HEAD -- . "${first[@]/#/:!}"; } \
+            | sed 's/untrusted_diff/untrusted-diff/g' > full.txt
+          head -c 60000 full.txt | { iconv -c -f UTF-8 -t UTF-8 || true; } > diff.txt
+          truncated=$([ "$(wc -c < full.txt)" -gt 60000 ] && echo yes || echo no)
+          jq -n --arg repo "$GITHUB_REPOSITORY" --arg n "$NUMBER" --arg title "${TITLE//untrusted_diff/untrusted-diff}" --arg truncated "$truncated" --rawfile diff diff.txt \
+            '{repo:$repo, pr_number:$n, title:$title, truncated:$truncated, diff:$diff}' > body.json
+          token=$(az account get-access-token --resource https://azuresre.dev --query accessToken -o tsv)
+          echo "::add-mask::$token"
+          curl -sS --fail-with-body -X POST "$URL" -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+            --data @body.json -o response.json
+          thread=$(jq -r '.threadId // ""' response.json)
+          [ -n "$thread" ] || { echo "::error::The agent returned no thread"; exit 1; }
+          echo "Thread: $thread" >> "$GITHUB_STEP_SUMMARY"
+          # The review is finished when the last visible message is a long answer that starts with the risk level.
+          api="${URL%%/api/*}/api/v1/threads/$thread/messages"
+          for _ in $(seq 40); do
+            sleep 15
+            curl -sS --fail "$api" -H "Authorization: Bearer $token" -o messages.json || continue
+            jq -r '(if type == "array" then . else .value end) | map(select(.author.role != "User") | .text // "") | map(select(contains("위험도") and (startswith("[HTTP") | not))) | last // ""' messages.json > review.md
+            if [ -s review.md ] && [ "$(wc -c < review.md)" -gt 50 ]; then cat review.md >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          done
+          echo "::warning::The review did not finish in 10 minutes. Open the thread in the SRE Agent portal."

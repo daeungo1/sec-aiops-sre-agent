@@ -3,8 +3,8 @@ metadata:
   description: Review infrastructure-as-code and Kubernetes pull requests for security, reliability and cost risk.
   spec:
     tools:
-    - FindConnectedGitHubRepo
-    - FetchGithubIssue
-    - CreateGithubIssueComment
+    - SearchMemory
+    - learn-docs_microsoft_docs_search
+    - learn-docs_microsoft_docs_fetch
 skillContent: skills/iac-pr-review.md
 additionalFiles: []

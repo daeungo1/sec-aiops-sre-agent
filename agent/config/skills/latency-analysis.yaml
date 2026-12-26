@@ -1,0 +1,13 @@
+metadata:
+  name: latency-analysis
+  description: Find which service in a call chain is slow, using Application Insights requests and dependencies.
+  spec:
+    tools:
+    - QueryAppInsightsByResourceId
+    - QueryLogAnalyticsByWorkspaceId
+    - RunAzCliReadCommands
+    - RunKubectlReadCommand
+    - SearchMemory
+    - PlotTimeSeriesData
+skillContent: skills/latency-analysis.md
+additionalFiles: []

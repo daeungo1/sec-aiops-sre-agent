@@ -1,0 +1,9 @@
+metadata:
+  name: weekly-resource-review
+spec:
+  description: Weekly Azure resource review, Monday 09:30 KST
+  schedule: 30 0 * * 1
+  handlingAgent: csp-expert
+  prompt: azure-resource-review Skill에 따라 관리 대상 리소스 그룹의 보안 노출과 유휴 자원을 점검해 주세요.
+  enabled: true
+  mode: review

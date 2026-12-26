@@ -1,0 +1,38 @@
+# Quality check layer 2: recalculates every "failed / total = percent" in the answer.
+metadata:
+  name: report-numbers
+spec:
+  eventType: Stop
+  activationMode: always
+  description: Recalculate ratios in the answer and send it back once when a percentage is wrong.
+  hook:
+    type: command
+    failMode: allow
+    timeout: 10
+    script: |
+      #!/usr/bin/env python3
+      import json, re, sys
+
+      event = json.load(sys.stdin)
+      wrong = []
+      number = r"(\d[\d,]*(?:\.\d+)?)\s*(?:건|회)?"
+      for a, b, p in re.findall(r"(?<![\d./,])" + number + r"\s*/\s*" + number + r"\s*(?:=|→|\()\s*(?:약\s*)?(\d+(?:\.\d+)?)\s*%", event.get("final_output") or ""):
+          part, total, percent = float(a.replace(",", "")), float(b.replace(",", "")), float(p)
+          digits = len(p.partition(".")[2])
+          if total and abs(part / total * 100 - percent) > 0.51 * 10 ** -digits:
+              wrong.append(f"{a} / {b} = {p}%")
+
+
+      def sent_back_before():
+          # The platform does not count rejections by command hooks, so look for the marker of an earlier one in the transcript.
+          try:
+              with open(event["execution_summary"], encoding="utf-8", errors="replace") as transcript:
+                  return "NUMBER_CHECK_RETRY" in transcript.read()
+          except (KeyError, TypeError, OSError):
+              return True
+
+
+      if wrong and not sent_back_before():
+          print(json.dumps({"ok": False, "reason": "[NUMBER_CHECK_RETRY] 비율 계산이 맞지 않습니다. 조회 결과로 다시 계산해 고치세요: " + "; ".join(wrong)}, ensure_ascii=False))
+      else:
+          print(json.dumps({"ok": True}))

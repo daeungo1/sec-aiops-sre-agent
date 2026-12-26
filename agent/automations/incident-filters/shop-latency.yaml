@@ -1,0 +1,13 @@
+metadata:
+  name: shop-latency
+spec:
+  incidentPlatform: AzMonitor
+  isEnabled: true
+  priorities:
+  - Sev3
+  titleContains: shop-latency
+  handlingAgent: sre-assistant
+  agentMode: review
+  maxAutomatedInvestigationAttempts: 1
+  mergeEnabled: true
+  mergeWindowHours: 1

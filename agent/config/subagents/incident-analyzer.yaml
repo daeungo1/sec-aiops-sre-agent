@@ -2,14 +2,16 @@ metadata:
   name: incident-analyzer
 spec:
   instructions: subagents/incident-analyzer.instructions.md
-  handoffDescription: 'Analyzes service incidents: alert, impact, timeline, root cause and recommended fix. Also handles model (429/5xx) issues and support case drafts.'
+  handoffDescription: 'Analyzes service incidents: alert, impact, timeline, root cause and recommended fix. Also handles model API (429/5xx) issues and support case drafts.'
   handoffs: []
   tools:
   - RunAzCliReadCommands
   - QueryLogAnalyticsByWorkspaceId
   - SearchMemory
   - RunKubectlReadCommand
-  - BuildSupportCaseDraft
+  - PrepareSupportCase
+  - QueryAppInsightsByResourceId
+  - PlotAreaChartWithCorrelation
   agentType: Autonomous
   temperature: 0.1
   enableSkills: true

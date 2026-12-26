@@ -1,13 +1,13 @@
 metadata:
-  name: shop-sev1
+  name: azure-resource-health
 spec:
   incidentPlatform: AzMonitor
   isEnabled: true
   priorities:
-  - Sev0
-  - Sev1
+  - Sev4
+  titleContains: azure-resource-health
   handlingAgent: incident-analyzer
-  agentMode: Review
-  deepInvestigationEnabled: false
+  agentMode: review
   maxAutomatedInvestigationAttempts: 1
-  titleContains: order-api
+  mergeEnabled: true
+  mergeWindowHours: 1

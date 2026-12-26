@@ -1,0 +1,16 @@
+# Used only with "deploy_agent.py --slack-channel <ID>". The channel is fixed on the server side, so the agent cannot post elsewhere.
+operations:
+- name: PostMessage_V2
+  displayName: Post message
+  agentParameters: []
+- name: ListMessageReplies
+  displayName: List message replies
+  agentParameters: []
+agentTools: [slack_slack_PostMessage_V2]
+prompt: |
+  ## Slack 보고
+  - 알림, 예약 작업, HTTP trigger로 시작한 실행은 분석이 끝나면 `slack_slack_PostMessage_V2`로 요약을 한 번만 올린 뒤 최종 답변을 씁니다. 사람이 대화로 물은 경우에는 요청할 때만 올립니다.
+  - 요약은 1,000자 이내로, 첫 줄에 `[담당 Agent 이름] 결론`을 쓰고 핵심 수치, 권장 조치, 미확인 사항을 이어 적습니다.
+  - 입력에 `thread_ts`가 있으면 그 값을 넣어 같은 Slack 스레드에 답합니다.
+  - 채널은 정해져 있으므로 묻거나 바꾸지 않습니다. 비밀값과 개인정보는 올리지 않습니다.
+  - 전송이 실패하면 다시 시도하지 않고 최종 답변에 "Slack 전송 실패"와 이유를 적습니다.

@@ -1,0 +1,13 @@
+metadata:
+  name: aks-node-pressure
+spec:
+  incidentPlatform: AzMonitor
+  isEnabled: true
+  priorities:
+  - Sev2
+  titleContains: aks-node
+  handlingAgent: k8s-expert
+  agentMode: review
+  maxAutomatedInvestigationAttempts: 1
+  mergeEnabled: true
+  mergeWindowHours: 1

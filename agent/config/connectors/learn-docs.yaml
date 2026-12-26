@@ -1,0 +1,14 @@
+# Public Microsoft Learn MCP server. No credential is needed.
+metadata:
+  name: learn-docs
+spec:
+  dataConnectorType: Mcp
+  dataSource: placeholder
+  identity: ''
+  extendedProperties:
+    type: http
+    endpoint: https://learn.microsoft.com/api/mcp
+    selectedTools: &tools
+    - learn-docs_microsoft_docs_search
+    - learn-docs_microsoft_docs_fetch
+    toolsVisibleToMetaAgent: *tools

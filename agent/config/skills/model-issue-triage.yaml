@@ -1,11 +1,11 @@
 metadata:
   name: model-issue-triage
-  description: Triage model API problems (429, 5xx, latency) on Azure OpenAI or Foundry deployments and prepare a support case draft.
+  description: Triage model API problems (429, 5xx, latency) on Azure OpenAI or Foundry deployments, decide whether a support case is needed and prepare a draft.
   spec:
     tools:
     - RunAzCliReadCommands
     - QueryLogAnalyticsByWorkspaceId
     - SearchMemory
-    - BuildSupportCaseDraft
+    - PrepareSupportCase
 skillContent: skills/model-issue-triage.md
 additionalFiles: []
