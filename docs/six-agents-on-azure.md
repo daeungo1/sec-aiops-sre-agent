@@ -3,20 +3,22 @@
 > **TL;DR**
 > - 기존 Agent 6종은 Azure에서 **SRE Agent 1개 안의 custom agent 6개**가 됩니다. Agent 실행 환경, 기억 저장소, 알림 수신, 예약 실행은 SRE Agent가 제공합니다.
 > - 우리가 만드는 것은 네 가지입니다. **지침**(역할), **Skill**(업무 절차), **지식 문서**(팀 기준), **시작 조건**(알림·예약·HTTP).
-> - 안전 규칙은 Agent마다 만들지 않고 **공통 지침, 도구 정책, 훅**으로 한 번만 정합니다.
+> - 안전 규칙은 Agent마다 만들지 않고 **Global instructions, 도구 정책, 훅**으로 한 번만 정합니다.
+> - 기능별 역할과 저장 위치는 [그림으로 보는 SRE Agent 구성](sre-agent-configuration.md)에서 먼저 볼 수 있습니다.
 
 기준일: 2026-12-26. 이 문서의 설정은 모두 시연용 Agent `sre-aiops-demo`에 적용돼 있습니다. 이름과 데이터는 예시입니다.
 
 ![Agent 6종 구성](images/six-agents.svg)
 
-## 먼저 알아야 할 8가지 기능
+## 먼저 알아야 할 9가지 기능
 
 | SRE Agent 기능 | 쉽게 말하면 | 이 데모에서 쓴 것 | 포털 경로(Agent 주소 뒤에 붙임) |
 | --- | --- | --- | --- |
+| Global instructions | 모든 Agent가 지키는 원칙. 기본, 내장, custom agent에 모두 적용 | 1개 | Agent Canvas의 기본 Agent > Open Global instructions |
 | Custom agent와 instruction | 담당자와 업무 분장표 | 6개 | `views/workflows/subAgentBuilder` |
 | Skill | 필요할 때만 꺼내 보는 업무 절차서 | 10개 | `views/extensions/skillBuilder` |
 | Knowledge | 팀 규정과 과거 장애 기록. `SearchMemory`로 찾아 인용 | 문서 6개 | `views/context/knowledgeSources` |
-| Memory | 대화하면서 Agent가 스스로 적어 두는 메모 | `overview`, `team`, `architecture` 등 | 대화 기록의 `memory:` 항목 |
+| Memory | 대화하면서 Agent가 스스로 적어 두는 메모 | 주제별 파일 8개와 KQL 3개([저장 위치](sre-agent-configuration.md#5-지식과-memory-어디에-저장되고-언제-읽나)) | 대화 기록의 `memory:` 항목 |
 | Tool과 Connector | 조회 수단. Azure CLI, KQL, Python 도구, 외부 MCP | Log Analytics, App Insights 2개(shop 앱, Agent 자신), Microsoft Learn, Slack, `PrepareSupportCase` | `views/extensions/connectors`, `views/extensions/tools` |
 | 응답 계획 | 어떤 알림을 어느 Agent가 맡을지 정하는 규칙 | 8개([Azure Monitor 연동](azure-monitor.md)) | `views/incidents/triggersAndResponsePlans` |
 | 예약 작업과 HTTP trigger | 정해진 시간이나 외부 호출로 시작 | 예약 3개, trigger 2개 | `views/automation` |
@@ -70,8 +72,9 @@
 
 | 층 | 정하는 곳 | 내용 |
 | --- | --- | --- |
-| 공통 지침 | `aiops-common` | 한국어, KST와 UTC 병기, 사실과 추정 구분, 운영 변경 금지, 사람 이름과 이메일을 적지 않음 |
-| 도구 정책 | 전역 도구 권한 | 쓰기 명령, 셸, 배포 파이프라인 도구 차단 |
+| Global instructions | `agent/config/global-instructions.md` | 한국어, KST와 UTC 병기, 사실과 추정 구분, 운영 변경 금지, 사람 이름과 이메일을 적지 않음, 담당 Agent 표 |
+| 공통 지침 | `aiops-common` | custom agent만. 영어 검색어, KQL 주의점, 조회 범위 |
+| 도구 정책 | 전역 도구 권한 | 쓰기 명령, 터미널, 배포 파이프라인 도구 차단 |
 | 실행 전 훅 | `block-changes-and-secrets` | 비밀값 조회와 쓰기 명령을 실행 전에 거절 |
 | 답변 전 훅 | `report-numbers`, `report-quality` | 비율을 다시 계산하고, 근거가 없는 보고서를 돌려보냄 |
 | 보고 | `slack-report` | 자동 실행 결과를 정해진 Slack 채널에 요약([연동 절차](slack-integration.md)) |

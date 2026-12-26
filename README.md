@@ -10,7 +10,7 @@
 
 ![Azure Monitor 알림과 담당 Agent](docs/images/azure-monitor.svg)
 
-Agent마다 무엇을 어떻게 설정했는지는 **[Agent 6종 구성 방법](docs/six-agents-on-azure.md)**에서 설명합니다.
+Agent마다 무엇을 어떻게 설정했는지는 **[Agent 6종 구성 방법](docs/six-agents-on-azure.md)**에서, 기능별 역할과 저장 위치는 **[그림으로 보는 SRE Agent 구성](docs/sre-agent-configuration.md)**에서 설명합니다.
 
 ## Agent 6종
 
@@ -27,6 +27,7 @@ Agent마다 무엇을 어떻게 설정했는지는 **[Agent 6종 구성 방법](
 
 | 문서 | 내용 |
 | --- | --- |
+| [그림으로 보는 SRE Agent 구성](docs/sre-agent-configuration.md) | 지침, Skill, 지식, Memory, 도구, 통제가 어디에 있고 어떻게 연결되는지 그림 6장으로 설명 |
 | [Agent 6종 구성 방법](docs/six-agents-on-azure.md) | 기존 Agent의 역할을 instruction, Skill, 지식, 시작 조건으로 옮기는 방법 |
 | [포털 시연 가이드](docs/portal-walkthrough.md) | SRE Agent 포털에서 하나씩 보여 주는 순서와 설명 문구 |
 | [Azure Monitor 연동](docs/azure-monitor.md) | 알림 8종, 추적, 감사 로그를 Agent에 연결하는 방법과 넓히는 순서 |
