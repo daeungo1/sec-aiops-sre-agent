@@ -1,7 +1,7 @@
 # 초안에서 바꾼 것과 이유
 
 > **TL;DR**
-> - 초안의 알림은 AKS 장애 1개뿐이고 모델 이슈는 실제 데이터가 없었습니다. 알림 3종과 실제 모델 배포를 추가해 6종 Agent를 모두 실제 데이터로 시연할 수 있게 했습니다.
+> - 초안의 알림은 AKS 장애 1개뿐이고 모델 이슈는 실제 데이터가 없었습니다. 알림 8종과 실제 모델 배포를 추가해 6종 Agent를 모두 실제 데이터로 시연할 수 있게 했습니다.
 > - 공식 템플릿 방식 대신 Bicep과 Python 스크립트 1개로 배포합니다. 템플릿 형식 일부를 현재 API가 거절했기 때문입니다.
 > - 안전장치를 셸 도구와 배포 파이프라인 도구까지 넓혔고, 비율을 다시 계산하는 훅을 추가했습니다.
 
@@ -13,6 +13,8 @@
 | --- | --- |
 | Foundry 계정과 모델 배포 `recommend-model` 추가(키 없이 워크로드 ID로 인증) | 초안의 모델 이슈 시나리오는 사용자가 말한 숫자만 믿었습니다. 이제 Agent가 실제 429 지표를 조회합니다. |
 | 알림 `recommend-model-throttled`, `shop-pod-oomkilled` 추가 | 알림이 1개뿐이라 Agent별 응답 계획을 보여 줄 수 없었습니다. |
+| `infra/monitoring.bicep`: Application Insights 호출 추적, AKS·MySQL 진단 로그, 알림 5종, Workbook 추가 | 장애뿐 아니라 지연, 변경, 네트워크, Azure 자원 상태로도 Agent가 일을 시작합니다([구성](azure-monitor.md)). |
+| `infra/github-oidc.bicep` 추가 | GitHub Actions가 비밀번호 없이 로그인하고, 작업마다 필요한 권한만 갖습니다. |
 | 사용하지 않는 공용 IP 추가 | `csp-expert`가 찾을 유휴 자원을 늘렸습니다. |
 | `infra/sre-agent.bicep`, `infra/agent-access.bicep` 추가 | Agent와 권한을 코드로 만들고, 어떤 역할을 줬는지 한곳에서 볼 수 있게 했습니다. |
 | 앱 코드를 `k8s/app.py` 하나로 정리 | 같은 코드가 YAML에 중복돼 있었습니다. |
@@ -21,12 +23,12 @@
 
 | 바꾼 것 | 이유 |
 | --- | --- |
-| 지침 6개와 Skill 8개를 다시 작성 | 단계, 판정 기준, 사용할 지표와 KQL이 없어 답변이 매번 달랐습니다. |
+| 지침 6개와 Skill 10개를 다시 작성 | 단계, 판정 기준, 사용할 지표와 KQL이 없어 답변이 매번 달랐습니다. |
 | 지원 케이스 도구를 `PrepareSupportCase`로 교체 | 초안은 중복 여부를 모델이 넘긴 문자열로 판단했습니다. 이제 코드가 중복 키를 만들고 P0을 거절하며, 실패 비율을 다시 계산합니다. |
 | 훅 `report-numbers` 추가, `report-quality` 기준 보강 | 계산이 틀리거나 근거가 없는 보고서를 끝내기 전에 돌려보냅니다. |
 | 훅 `block-changes-and-secrets`의 범위 확대 | 초안은 `az`와 `kubectl`만 막았습니다. 셸 도구를 추가하고, `listKeys` 같은 우회 표현도 막습니다. |
 | 도구 정책에 `RunInTerminal`, `Terminal`, `TriggerBuildPipeline`, `TriggerReleasePipeline` 차단 추가 | 쓰기 명령을 막아도 셸이나 파이프라인으로 우회할 수 있었습니다. |
-| 응답 계획 3개, 예약 작업 3개, HTTP trigger 1개 | 6개 Agent를 대화 외의 방법으로도 시작할 수 있게 했습니다. |
+| 응답 계획 8개, 예약 작업 3개, HTTP trigger 2개(PR 리뷰, Slack 질문) | 6개 Agent를 대화 외의 방법으로도 시작할 수 있게 했습니다. |
 | Microsoft Learn MCP connector 추가 | 업그레이드 조건처럼 바뀌는 정보를 공식 문서에서 확인하게 했습니다. |
 | 지식 문서 6개(서비스 구성, 심각도, 변경 정책, 자원 기준, 서비스 목표, 과거 장애) | Agent마다 참조할 팀 기준을 하나 이상 두었습니다. |
 | Log Analytics, App Insights, Slack 커넥터 추가 | 포털에서 조회 수단과 보고 채널을 보여 줄 수 있습니다. |
@@ -37,7 +39,7 @@
 | --- | --- |
 | `deploy-agent.sh`와 공식 템플릿 의존을 `scripts/deploy_agent.py`로 교체 | 실제 API가 템플릿의 도구 형식 `Tool`과 응답 계획의 `deepInvestigationEnabled` 필드를 400 오류로 거절했습니다. `jq`도 필요 없어졌습니다. |
 | GitHub Actions 3개 추가 | CI, PR 리뷰 요청, 승인 후 MySQL 업그레이드입니다. "변경은 CI/CD에서만"이라는 원칙을 저장소에서 보여 줍니다. |
-| E2E 시나리오 16개와 실행기 | 답변의 사실과 실제 도구 실행 기록을 함께 판정합니다. |
+| E2E 시나리오 19개와 실행기 | 답변의 사실과 실제 도구 실행 기록을 함께 판정합니다. |
 
 ## 시험하면서 고친 것
 

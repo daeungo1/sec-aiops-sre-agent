@@ -9,8 +9,9 @@ param agentName string = 'sre-aiops-demo'
 param slackChannel string
 @description('triggerUrl of the slack-question HTTP trigger.')
 param triggerUrl string
-@description('Slack user IDs that may ask. Empty: everyone in the channel.')
-param allowedUsers array = []
+@minLength(1)
+@description('Slack user IDs that may ask. Required: a message starts an agent run.')
+param allowedUsers array
 @allowed([ 'Enabled', 'Disabled' ])
 param state string = 'Disabled'
 

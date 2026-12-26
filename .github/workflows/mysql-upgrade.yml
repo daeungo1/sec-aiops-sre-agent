@@ -1,7 +1,7 @@
 # The only path that may change the database. The agent writes the plan; people approve here.
 # rehearse: restores the server to a temporary copy and upgrades the copy.
 # upgrade:  waits for a reviewer of the "production" environment, takes a backup, then upgrades. This cannot be undone.
-# Setup: environments "rehearsal" and "production" (with required reviewers), both limited to the main branch.
+# Setup: environments "rehearsal" and "production" (both with required reviewers), both limited to the main branch.
 # infra/github-oidc.bicep creates the identity (MySQL servers of one resource group only). Then set in each environment the secrets AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID.
 name: mysql-upgrade
 on:
@@ -60,11 +60,11 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - name: Check the change window (Tuesday and Thursday, 02:00-05:00 KST)
+      - name: Check the change window (Tuesday and Thursday, 02:00-05:00 KST; start before 04:00 to finish inside it)
         run: |
           day=$(TZ=Asia/Seoul date +%u) hour=$(TZ=Asia/Seoul date +%-H)
           case "$day" in 2|4) ;; *) echo "::error::Outside the change window"; exit 1 ;; esac
-          if [ "$hour" -lt 2 ] || [ "$hour" -ge 5 ]; then echo "::error::Outside the change window"; exit 1; fi
+          if [ "$hour" -lt 2 ] || [ "$hour" -ge 4 ]; then echo "::error::Outside the change window"; exit 1; fi
       - *login
       - run: az mysql flexible-server backup create -g "$RG" -n "$SERVER" --backup-name "before-$TARGET-${{ github.run_number }}" -o none
       - name: Move a Burstable server to General Purpose (the CLI refuses to upgrade Burstable)
@@ -75,3 +75,4 @@ jobs:
           fi
       - run: az mysql flexible-server upgrade -g "$RG" -n "$SERVER" --version "$TARGET" --yes -o none
       - run: az mysql flexible-server show -g "$RG" -n "$SERVER" --query '{version:version,state:state,sku:sku.name}' -o json >> "$GITHUB_STEP_SUMMARY"
+      - run: test "$(az mysql flexible-server show -g "$RG" -n "$SERVER" --query version -o tsv | cut -c1-3)" = "$TARGET"
