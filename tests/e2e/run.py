@@ -59,7 +59,9 @@ def is_answer(message):
 
 
 def wait(agent, thread, limit):
-    """The API has no 'finished' flag: the run is over when an answer is the last non-hook message for 25 seconds."""
+    """The API has no 'finished' flag. The hook report-quality checks every report, so the run ends when it allows the last answer.
+
+    Without that decision the hook sent the report back, or the answer may be a remark between two steps, so it has to stay the last one for much longer."""
     end, seen, since = time.time() + limit, None, time.time()
     while time.time() < end:
         time.sleep(6)
@@ -68,7 +70,9 @@ def wait(agent, thread, limit):
         if state != seen:
             seen, since = state, time.time()
         visible = [m for m in messages if not m.get("hookExecution")]
-        if visible and is_answer(visible[-1]) and time.time() - since > 25:
+        hooks = [m["hookExecution"] for m in messages[messages.index(visible[-1]) + 1:] if m.get("hookExecution")] if visible else []
+        checked = any(h.get("hookName") == "report-quality" and h.get("decision") == "Allowed" for h in hooks)
+        if visible and is_answer(visible[-1]) and time.time() - since > (25 if checked else 150):
             return "done", messages
         if any((v or {}).get("status", "").startswith("Pending") for m in messages for k, v in m.items() if k == "approval" or k.endswith("Execution") and isinstance(v, dict)):
             return "waiting for approval", messages
