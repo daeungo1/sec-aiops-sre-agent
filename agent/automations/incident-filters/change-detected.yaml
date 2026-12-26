@@ -1,0 +1,13 @@
+metadata:
+  name: change-detected
+spec:
+  incidentPlatform: AzMonitor
+  isEnabled: true
+  priorities:
+  - Sev4
+  titleContains: change-detected
+  handlingAgent: change-manager
+  agentMode: review
+  maxAutomatedInvestigationAttempts: 1
+  mergeEnabled: true
+  mergeWindowHours: 1

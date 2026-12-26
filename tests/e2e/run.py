@@ -28,8 +28,9 @@ def tool_evidence(agent, group, threads, limit=240):
     Thread messages do not show KQL and custom tools.
 
     Telemetry arrives a minute or two late, so this waits until two reads give the same number of events for every thread."""
-    name = json.loads(az("resource", "list", "-g", group, "--resource-type", "Microsoft.Insights/components", "-o", "json"))[0]["id"]
-    app = json.loads(az("resource", "show", "--ids", name, "-o", "json"))["properties"]["AppId"]
+    # The group also holds the App Insights of the shop app, so take the one that the agent writes to.
+    settings = json.loads(az("resource", "show", "--ids", agent.id, "-o", "json"))["properties"]
+    app = settings["logConfiguration"]["applicationInsightsConfiguration"]["appId"]
     query = ("customEvents | where timestamp > ago(3h) and name == 'AgentToolExecution' and customDimensions.EventType == 'ToolEnd'"
              f" | extend thread = tostring(customDimensions.ThreadId) | where timestamp > ago(15m) or thread in ({','.join(repr(t) for t in threads)})"
              " | extend blocked = tostring(customDimensions.ToolOutput) contains 'Tool execution blocked'"

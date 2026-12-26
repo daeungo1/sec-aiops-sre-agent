@@ -10,9 +10,12 @@ spec:
   - SearchMemory
   - PlotTimeSeriesData
   - PlotBarChart
+  - QueryAppInsightsByResourceId
+  - RunKubectlReadCommand
   agentType: Autonomous
   temperature: 0.1
   enableSkills: true
   allowedSkills:
   - kql-log-analysis
   - daily-health-report
+  - latency-analysis

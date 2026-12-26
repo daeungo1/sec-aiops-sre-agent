@@ -1,0 +1,13 @@
+metadata:
+  name: azure-resource-health
+spec:
+  incidentPlatform: AzMonitor
+  isEnabled: true
+  priorities:
+  - Sev4
+  titleContains: azure-resource-health
+  handlingAgent: incident-analyzer
+  agentMode: review
+  maxAutomatedInvestigationAttempts: 1
+  mergeEnabled: true
+  mergeWindowHours: 1

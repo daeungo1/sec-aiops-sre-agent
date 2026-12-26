@@ -100,11 +100,13 @@ def telemetry_connectors(agent):
     """Log Analytics and Application Insights of the agent's own resource group, queried with the system-assigned identity."""
     group = agent.id.split("/providers/")[0]
     for name, kind, arm_type in [("log-analytics", "LogAnalytics", "Microsoft.OperationalInsights/workspaces"), ("app-insights", "AppInsights", "Microsoft.Insights/components")]:
-        for found in json.loads(az("resource", "list", "--subscription", group.split("/")[2], "-g", group.split("/")[4], "--resource-type", arm_type, "-o", "json"))[:1]:
+        for found in json.loads(az("resource", "list", "--subscription", group.split("/")[2], "-g", group.split("/")[4], "--resource-type", arm_type, "-o", "json")):
             extra = {"armResourceId": found["id"], "resource": {"name": found["name"]}}
             if kind == "AppInsights":
                 extra["appId"] = json.loads(az("resource", "show", "--ids", found["id"], "-o", "json"))["properties"]["AppId"]
-            yield name, {"dataConnectorType": kind, "dataSource": found["id"], "extendedProperties": extra, "identity": "system"}
+            # One connector for each App Insights: the agent's own traces and those of the shop app.
+            label = f"{name}-shop" if found["name"] == "appi-shop" else name
+            yield label, {"dataConnectorType": kind, "dataSource": found["id"], "extendedProperties": extra, "identity": "system"}
 
 
 def slack_connector(agent, spec):

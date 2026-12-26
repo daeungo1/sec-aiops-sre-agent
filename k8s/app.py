@@ -1,5 +1,5 @@
 """Synthetic shop service. ROLE selects order, payment, recommend, loadgen or modelgen."""
-import json, os, socket, sys, time, urllib.error, urllib.parse, urllib.request
+import json, os, queue, re, secrets, socket, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -11,11 +11,46 @@ MODEL_DEPLOYMENT = os.environ.get("MODEL_DEPLOYMENT", "recommend-model")
 MAX_TOKENS = int(os.environ.get("MAX_TOKENS", "64"))
 BURST = int(os.environ.get("BURST", "1"))
 INTERVAL = float(os.environ.get("INTERVAL", "1"))
+SLOW_MS = int(os.environ.get("SLOW_MS", "0"))
+TELEMETRY = dict(p.split("=", 1) for p in os.environ.get("APPLICATIONINSIGHTS_CONNECTION_STRING", "").split(";") if "=" in p)
+_spans = queue.Queue(5000)
 _token = {"value": None, "expires": 0}
 
 
 def log(**fields):
     print(json.dumps({"service": ROLE, "release": RELEASE, **fields}, ensure_ascii=False), flush=True)
+
+
+def span(kind, trace, parent, span_id, name, start, code, target=""):
+    """Queues one request or dependency for Application Insights. Tracing never delays or breaks a response."""
+    if not TELEMETRY:
+        return
+    ms = round((time.time() - start) * 1000)
+    data = {"ver": 2, "id": span_id, "name": name, "success": code < 400,
+            "duration": f"00:{ms // 60000:02}:{ms // 1000 % 60:02}.{ms % 1000:03}"}
+    data |= {"responseCode": str(code)} if kind == "Request" else {"resultCode": str(code), "type": "HTTP", "target": target, "data": name}
+    try:
+        _spans.put_nowait({
+            "name": f"Microsoft.ApplicationInsights.{kind}", "iKey": TELEMETRY["InstrumentationKey"],
+            "time": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(start)) + f".{int(start % 1 * 1000):03}Z",
+            "tags": {"ai.cloud.role": f"{ROLE}-api", "ai.cloud.roleInstance": socket.gethostname(), "ai.application.ver": RELEASE,
+                     "ai.operation.id": trace, "ai.operation.parentId": parent},
+            "data": {"baseType": "RequestData" if kind == "Request" else "RemoteDependencyData", "baseData": data}})
+    except queue.Full:
+        pass
+
+
+def send_spans():
+    while True:
+        batch = [_spans.get()]
+        time.sleep(5)
+        while len(batch) < 500 and not _spans.empty():
+            batch.append(_spans.get())
+        try:
+            url = TELEMETRY["IngestionEndpoint"].rstrip("/") + "/v2.1/track"
+            urllib.request.urlopen(urllib.request.Request(url, json.dumps(batch).encode(), {"Content-Type": "application/json"}), timeout=10).read()
+        except (urllib.error.URLError, OSError) as exc:
+            log(level="warning", msg=f"telemetry not sent: {exc}")
 
 
 def model_token():
@@ -63,16 +98,27 @@ class Handler(BaseHTTPRequestHandler):
         start, status, error, extra = time.time(), 200, None, {}
         if self.path == "/healthz":
             return self.reply(200, {"ok": True})
+        # W3C trace context: the caller's span is the parent of this request.
+        caller = re.fullmatch(r"00-([0-9a-f]{32})-([0-9a-f]{16})-\w\w", self.headers.get("traceparent", ""))
+        trace, parent = caller.groups() if caller else (secrets.token_hex(16), "")
+        request_id, call_id = secrets.token_hex(8), secrets.token_hex(8)
+        time.sleep(SLOW_MS / 1000)
         try:
             if ROLE == "order":
-                urllib.request.urlopen(PAYMENT_URL, timeout=2).read()
+                call = urllib.request.Request(PAYMENT_URL, headers={"traceparent": f"00-{trace}-{call_id}-01"})
+                urllib.request.urlopen(call, timeout=2).read()
             elif ROLE == "recommend":
                 status, error, extra = call_model()
         except (urllib.error.URLError, socket.timeout, OSError) as exc:
             status, error = 500, f"{'payment' if ROLE == 'order' else 'model'} call failed: {exc}"
             if ROLE == "order":
                 extra = {"payment_url": PAYMENT_URL}
+        if ROLE != "payment":
+            target = urllib.parse.urlparse(PAYMENT_URL if ROLE == "order" else MODEL_ENDPOINT).netloc
+            span("RemoteDependency", trace, request_id, call_id, f"GET {PAYMENT_URL}" if ROLE == "order" else f"POST {MODEL_DEPLOYMENT}",
+                 start, extra.get("upstream_status", status), target)
         self.reply(status, {"service": ROLE, "error": error})
+        span("Request", trace, parent, request_id, f"GET {self.path}", start, status)
         log(level="error" if error else "info", route=self.path, status=status,
             ms=round((time.time() - start) * 1000), error=error, **extra)
 
@@ -108,4 +154,6 @@ if __name__ == "__main__":
     if ROLE == "modelgen":
         sys.exit(generate("http://recommend-api:8080/recommend"))
     log(level="info", msg="started")
+    if TELEMETRY:
+        threading.Thread(target=send_spans, daemon=True).start()
     ThreadingHTTPServer(("", 8080), Handler).serve_forever()
