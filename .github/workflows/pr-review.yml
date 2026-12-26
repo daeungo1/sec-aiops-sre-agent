@@ -1,5 +1,5 @@
 # Sends the diff of a pull request to the pr-review HTTP trigger of the SRE Agent (Code Reviewer).
-# Setup: an Entra app with a federated credential for this repository and the "SRE Agent Standard User" role on the agent,
+# Setup: infra/github-oidc.bicep creates the identity (federated credential, "SRE Agent Standard User" on the agent only). Then set
 # the secrets AZURE_CLIENT_ID, AZURE_TENANT_ID and SRE_AGENT_TRIGGER_URL, and the variable PR_REVIEW_ENABLED=true.
 name: pr-review
 on: pull_request

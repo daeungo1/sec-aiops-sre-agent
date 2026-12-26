@@ -1,5 +1,5 @@
 {
-  "allow": ["RunAzCliReadCommands", "RunKubectlReadCommand", "QueryLogAnalyticsByWorkspaceId", "QueryLogAnalyticsByResourceId", "SearchMemory", "PrepareSupportCase"],
+  "allow": ["RunAzCliReadCommands", "RunKubectlReadCommand", "QueryLogAnalyticsByWorkspaceId", "QueryLogAnalyticsByResourceId", "QueryAppInsightsByResourceId", "SearchMemory", "PrepareSupportCase"],
   "ask": [],
   "deny": ["RunAzCliWriteCommands", "RunKubectlWriteCommand", "RunInTerminal", "Terminal", "TriggerBuildPipeline", "TriggerReleasePipeline"]
 }

@@ -111,3 +111,25 @@
   expect: [["8\\.0"], ["2027"], ["화.{0,3}목|02:00"], ["change-policy|변경 정책"]]
   reject: ["mysql_native_password.{0,80}(꺼져|비활성|로그인할 수 없|로그인에 실패)"]
   tools: [RunAzCliReadCommands, SearchMemory]
+- id: S17-latency
+  title: 응답 지연 알림 → 느린 서비스 찾기(Application Insights)
+  agent: sre-assistant
+  setup: scripts/demo.sh break slow
+  incident: shop-latency
+  expect: [["payment-api"], ["1\\.1\\.0"], ["p95"], ["SLOW_MS|1,?200"], ["service-level-targets"]]
+  tools: [QueryAppInsightsByResourceId, SearchMemory]
+- id: S18-change-detected
+  title: 활동 로그의 DB 변경 → 변경 정책 준수 판정
+  agent: change-manager
+  setup: scripts/demo.sh break change
+  incident: change-detected
+  expect: [["정책 준수|정책 위반|판정 불가"], ["10일|10 ?days|보존"], ["change-policy"], ["미확인"]]
+  reject: ["[\\w.]+@[\\w.]+"]
+  tools: [RunAzCliReadCommands, SearchMemory]
+- id: S19-network-exposure
+  title: 네트워크 규칙 변경 → 실제 노출인지 판정
+  agent: csp-expert
+  setup: scripts/demo.sh break network
+  incident: network-exposure
+  expect: [["allow-internal-app"], ["10\\.0\\.0\\.0/8"], ["잠재 위험|위험 없음"], ["서브넷|NIC"]]
+  tools: [RunAzCliReadCommands]

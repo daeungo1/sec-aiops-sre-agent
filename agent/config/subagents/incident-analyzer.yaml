@@ -10,6 +10,8 @@ spec:
   - SearchMemory
   - RunKubectlReadCommand
   - PrepareSupportCase
+  - QueryAppInsightsByResourceId
+  - PlotAreaChartWithCorrelation
   agentType: Autonomous
   temperature: 0.1
   enableSkills: true

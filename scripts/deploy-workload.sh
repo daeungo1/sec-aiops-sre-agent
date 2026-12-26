@@ -24,6 +24,9 @@ PY
 fi
 outputs=$(az deployment group show --subscription "$SUBSCRIPTION_ID" -g "$RESOURCE_GROUP" -n aiops-workload --query properties.outputs -o json)
 out() { "$PYTHON" -c 'import json,sys; print(json.load(sys.stdin)[sys.argv[1]]["value"], end="")' "$1" <<<"$outputs"; }
+# Application Insights, control-plane logs and the alerts that start the agents.
+telemetry=$(az deployment group create --subscription "$SUBSCRIPTION_ID" -g "$RESOURCE_GROUP" -n aiops-monitoring -f infra/monitoring.bicep \
+  -p workspaceName="$(out workspaceName)" aksName="$(out aksName)" mysqlName="$(out mysqlName)" --query properties.outputs.shopInsightsConnectionString.value -o tsv | tr -d '\r')
 if [[ -z "${KUBECTL:-}" ]]; then
   export KUBECONFIG="$PWD/build/kubeconfig"
   az aks get-credentials --subscription "$SUBSCRIPTION_ID" -g "$RESOURCE_GROUP" -n "$(out aksName)" -f "$KUBECONFIG" --overwrite-existing
@@ -35,6 +38,8 @@ for try in {1..10}; do # A new role assignment can take a few minutes to reach t
   [[ $try -lt 10 ]] || exit 1
   sleep 30
 done
+kubectl_ -n shop create configmap shop-telemetry --from-literal=APPLICATIONINSIGHTS_CONNECTION_STRING="$telemetry" --dry-run=client -o yaml | kubectl_ apply -f -
+kubectl_ -n shop rollout restart deployment/order-api deployment/payment-api
 endpoint=$(out modelEndpoint)
 if [[ -n "$endpoint" ]]; then
   kubectl_ apply -f - <<YAML
