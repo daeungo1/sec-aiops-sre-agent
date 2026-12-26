@@ -1,0 +1,10 @@
+metadata:
+  name: daily-health-report
+  description: Produce the daily health report for the monitored resource group.
+  spec:
+    tools:
+    - RunAzCliReadCommands
+    - QueryLogAnalyticsByWorkspaceId
+    - SearchMemory
+skillContent: skills/daily-health-report.md
+additionalFiles: []

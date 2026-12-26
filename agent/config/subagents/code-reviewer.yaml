@@ -1,0 +1,16 @@
+metadata:
+  name: code-reviewer
+spec:
+  instructions: subagents/code-reviewer.instructions.md
+  handoffDescription: Reviews infrastructure and application pull requests for security, reliability and cost risk, and comments on the PR.
+  handoffs: []
+  tools:
+  - FindConnectedGitHubRepo
+  - FetchGithubIssue
+  - CreateGithubIssueComment
+  - SearchMemory
+  agentType: Autonomous
+  temperature: 0.1
+  enableSkills: true
+  allowedSkills:
+  - iac-pr-review

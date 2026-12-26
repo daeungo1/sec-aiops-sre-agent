@@ -1,0 +1,6 @@
+.env
+*.secrets.env
+build/
+__pycache__/
+*.pem
+docs/results/raw/

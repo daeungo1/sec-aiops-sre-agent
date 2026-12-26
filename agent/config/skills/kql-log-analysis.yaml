@@ -1,0 +1,10 @@
+metadata:
+  name: kql-log-analysis
+  description: Answer log questions with cost-aware KQL on Log Analytics.
+  spec:
+    tools:
+    - RunAzCliReadCommands
+    - QueryLogAnalyticsByWorkspaceId
+    - SearchMemory
+skillContent: skills/kql-log-analysis.md
+additionalFiles: []

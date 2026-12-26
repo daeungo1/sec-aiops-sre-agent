@@ -1,0 +1,15 @@
+metadata:
+  name: csp-expert
+spec:
+  instructions: subagents/csp-expert.instructions.md
+  handoffDescription: 'Answers questions about Azure resources: inventory, configuration, security exposure and idle cost.'
+  handoffs: []
+  tools:
+  - RunAzCliReadCommands
+  - QueryLogAnalyticsByWorkspaceId
+  - SearchMemory
+  agentType: Autonomous
+  temperature: 0.1
+  enableSkills: true
+  allowedSkills:
+  - azure-resource-review

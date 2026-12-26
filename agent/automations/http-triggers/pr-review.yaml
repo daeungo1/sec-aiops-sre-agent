@@ -1,0 +1,6 @@
+name: pr-review
+spec:
+  description: Reviews a pull request sent by GitHub Actions.
+  prompt: GitHub PR 이벤트를 받았습니다. iac-pr-review Skill에 따라 리뷰하고 PR에 의견을 남겨 주세요.
+  handlingAgent: code-reviewer
+  agentMode: review

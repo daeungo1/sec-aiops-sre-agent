@@ -1,0 +1,11 @@
+metadata:
+  name: incident-rca
+  description: 'Investigate a service incident on AKS: alert, 5xx errors, dependency failures and recent rollouts. Use for order-api or payment-api errors.'
+  spec:
+    tools:
+    - RunAzCliReadCommands
+    - QueryLogAnalyticsByWorkspaceId
+    - SearchMemory
+    - RunKubectlReadCommand
+skillContent: skills/incident-rca.md
+additionalFiles: []

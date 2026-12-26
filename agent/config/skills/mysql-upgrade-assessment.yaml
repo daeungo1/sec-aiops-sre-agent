@@ -1,0 +1,10 @@
+metadata:
+  name: mysql-upgrade-assessment
+  description: Assess Azure Database for MySQL Flexible Server version upgrade (8.0 to 8.4) and maintenance impact.
+  spec:
+    tools:
+    - RunAzCliReadCommands
+    - QueryLogAnalyticsByWorkspaceId
+    - SearchMemory
+skillContent: skills/mysql-upgrade-assessment.md
+additionalFiles: []

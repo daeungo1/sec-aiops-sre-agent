@@ -1,0 +1,16 @@
+metadata:
+  name: sre-assistant
+spec:
+  instructions: subagents/sre-assistant.instructions.md
+  handoffDescription: 'Handles repetitive SRE work: log analysis with KQL, daily health reports, trend summaries.'
+  handoffs: []
+  tools:
+  - RunAzCliReadCommands
+  - QueryLogAnalyticsByWorkspaceId
+  - SearchMemory
+  agentType: Autonomous
+  temperature: 0.1
+  enableSkills: true
+  allowedSkills:
+  - kql-log-analysis
+  - daily-health-report
