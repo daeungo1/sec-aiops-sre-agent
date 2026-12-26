@@ -3,6 +3,7 @@ metadata:
 spec:
   description: Daily health report at 09:00 KST
   schedule: 0 0 * * *
-  prompt: sre-assistant로 daily-health-report Skill에 따라 최근 24시간 점검 리포트를 작성해 주세요.
+  handlingAgent: sre-assistant
+  prompt: daily-health-report Skill에 따라 최근 24시간 점검 리포트를 작성해 주세요.
   enabled: true
-  mode: Review
+  mode: review

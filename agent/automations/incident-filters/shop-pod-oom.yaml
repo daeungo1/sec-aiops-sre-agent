@@ -1,0 +1,13 @@
+metadata:
+  name: shop-pod-oom
+spec:
+  incidentPlatform: AzMonitor
+  isEnabled: true
+  priorities:
+  - Sev2
+  titleContains: oomkilled
+  handlingAgent: k8s-expert
+  agentMode: review
+  maxAutomatedInvestigationAttempts: 1
+  mergeEnabled: true
+  mergeWindowHours: 1

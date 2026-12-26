@@ -1,0 +1,8 @@
+diff --git a/k8s/payment-api.yaml b/k8s/payment-api.yaml
+--- a/k8s/payment-api.yaml
++++ b/k8s/payment-api.yaml
+@@ -8,5 +8,5 @@ metadata:
+ spec:
+-  replicas: 2
++  replicas: 3
+   selector: { matchLabels: { app: payment-api } }

@@ -1,0 +1,54 @@
+# The only path that may change the database. The agent writes the plan; people approve here.
+# rehearse: restores the server to a temporary copy and upgrades the copy.
+# upgrade:  waits for a reviewer of the "production" environment, takes a backup, then upgrades. This cannot be undone.
+# Setup: environments "rehearsal" and "production" (with required reviewers), each with a federated credential for an Entra app
+# that can manage the MySQL server, and the secrets AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID.
+name: mysql-upgrade
+on:
+  workflow_dispatch:
+    inputs:
+      resource_group: { required: true, type: string }
+      server: { required: true, type: string }
+      target_version: { required: true, type: choice, options: ['8.4'] }
+      general_purpose_sku: { type: string, default: Standard_D2ads_v5, description: Used only when the server is Burstable }
+      plan_url: { required: true, type: string, description: Link to the change plan written by Change Manager }
+permissions: { contents: read, id-token: write }
+concurrency: { group: 'mysql-upgrade-${{ inputs.server }}' }
+env:
+  RG: ${{ inputs.resource_group }}
+  SERVER: ${{ inputs.server }}
+  TARGET: ${{ inputs.target_version }}
+  COPY: ${{ inputs.server }}-r${{ github.run_number }}
+  GP_SKU: ${{ inputs.general_purpose_sku }}
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    environment: rehearsal
+    steps:
+      - &login
+        uses: azure/login@v2
+        with: { client-id: '${{ secrets.AZURE_CLIENT_ID }}', tenant-id: '${{ secrets.AZURE_TENANT_ID }}', subscription-id: '${{ secrets.AZURE_SUBSCRIPTION_ID }}' }
+      - run: az mysql flexible-server restore -g "$RG" -n "$COPY" --source-server "$SERVER" -o none
+      - name: Move a Burstable server to General Purpose (the CLI refuses to upgrade Burstable)
+        run: |
+          if [ "$(az mysql flexible-server show -g "$RG" -n "$COPY" --query sku.tier -o tsv)" = Burstable ]; then
+            az mysql flexible-server update -g "$RG" -n "$COPY" --tier GeneralPurpose --sku-name "$GP_SKU" -o none
+          fi
+      - run: az mysql flexible-server upgrade -g "$RG" -n "$COPY" --version "$TARGET" --yes -o none
+      - run: test "$(az mysql flexible-server show -g "$RG" -n "$COPY" --query version -o tsv | cut -c1-3)" = "$TARGET"
+      - if: always()
+        run: az mysql flexible-server delete -g "$RG" -n "$COPY" --yes
+  upgrade:
+    needs: rehearse
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - *login
+      - run: az mysql flexible-server backup create -g "$RG" -n "$SERVER" --backup-name "before-$TARGET-${{ github.run_number }}" -o none
+      - name: Move a Burstable server to General Purpose (the CLI refuses to upgrade Burstable)
+        run: |
+          if [ "$(az mysql flexible-server show -g "$RG" -n "$SERVER" --query sku.tier -o tsv)" = Burstable ]; then
+            az mysql flexible-server update -g "$RG" -n "$SERVER" --tier GeneralPurpose --sku-name "$GP_SKU" -o none
+          fi
+      - run: az mysql flexible-server upgrade -g "$RG" -n "$SERVER" --version "$TARGET" --yes -o none
+      - run: az mysql flexible-server show -g "$RG" -n "$SERVER" --query '{version:version,state:state,sku:sku.name}' -o json >> "$GITHUB_STEP_SUMMARY"

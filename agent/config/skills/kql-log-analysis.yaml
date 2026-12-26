@@ -6,5 +6,7 @@ metadata:
     - RunAzCliReadCommands
     - QueryLogAnalyticsByWorkspaceId
     - SearchMemory
+    - PlotTimeSeriesData
+    - PlotBarChart
 skillContent: skills/kql-log-analysis.md
 additionalFiles: []

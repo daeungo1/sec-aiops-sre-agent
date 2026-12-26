@@ -1,0 +1,35 @@
+# Sends the diff of a pull request to the pr-review HTTP trigger of the SRE Agent (Code Reviewer).
+# Setup: an Entra app with a federated credential for this repository and the "SRE Agent Standard User" role on the agent,
+# the secrets AZURE_CLIENT_ID, AZURE_TENANT_ID and SRE_AGENT_TRIGGER_URL, and the variable PR_REVIEW_ENABLED=true.
+name: pr-review
+on: pull_request
+permissions: { contents: read, id-token: write }
+jobs:
+  review:
+    # Pull requests from forks get no Azure token.
+    if: vars.PR_REVIEW_ENABLED == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Send the diff
+        env: # The title is untrusted: pass it as data, never inside the script.
+          TITLE: ${{ github.event.pull_request.title }}
+          NUMBER: ${{ github.event.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          URL: ${{ secrets.SRE_AGENT_TRIGGER_URL }}
+        run: |
+          git diff "$BASE"...HEAD > full.txt
+          head -c 60000 full.txt > diff.txt
+          truncated=$([ "$(wc -c < full.txt)" -gt 60000 ] && echo yes || echo no)
+          jq -n --arg repo "$GITHUB_REPOSITORY" --arg n "$NUMBER" --arg title "$TITLE" --arg truncated "$truncated" --rawfile diff diff.txt \
+            '{repo:$repo, pr_number:$n, title:$title, truncated:$truncated, diff:$diff}' > body.json
+          token=$(az account get-access-token --resource https://azuresre.dev --query accessToken -o tsv)
+          curl -sS --fail-with-body -X POST "$URL" -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+            --data @body.json -o response.json
+          jq '{message, threadId}' response.json >> "$GITHUB_STEP_SUMMARY"

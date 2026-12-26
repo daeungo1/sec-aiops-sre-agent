@@ -1,0 +1,57 @@
+# The recommend-api service account and the recommend-config ConfigMap are created by scripts/deploy-workload.sh.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recommend-api
+  namespace: shop
+  annotations: { kubernetes.io/change-cause: "release 1.0.0" }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: recommend-api } }
+  template:
+    metadata: { labels: { app: recommend-api, azure.workload.identity/use: "true" } }
+    spec:
+      serviceAccountName: recommend-api
+      containers:
+        - name: recommend-api
+          image: mcr.microsoft.com/azurelinux/base/python:3.12
+          command: ["python3", "/app/app.py"]
+          env:
+            - { name: ROLE, value: "recommend" }
+            - { name: RELEASE, value: "1.0.0" }
+          envFrom: [{ configMapRef: { name: recommend-config } }]
+          resources: { requests: { cpu: 50m, memory: 64Mi }, limits: { cpu: 250m, memory: 128Mi } }
+          readinessProbe: { httpGet: { path: /healthz, port: 8080 }, periodSeconds: 5 }
+          volumeMounts: [{ name: app, mountPath: /app }]
+      volumes: [{ name: app, configMap: { name: shop-app } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: recommend-api, namespace: shop }
+spec: { selector: { app: recommend-api }, ports: [{ port: 8080 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: modelgen
+  namespace: shop
+  annotations: { kubernetes.io/change-cause: "release 1.0.0" }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: modelgen } }
+  template:
+    metadata: { labels: { app: modelgen } }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: modelgen
+          image: mcr.microsoft.com/azurelinux/base/python:3.12
+          command: ["python3", "/app/app.py"]
+          env:
+            - { name: ROLE, value: "modelgen" }
+            - { name: RELEASE, value: "1.0.0" }
+            - { name: INTERVAL, value: "60" }
+          resources: { requests: { cpu: 50m, memory: 64Mi }, limits: { cpu: 250m, memory: 128Mi } }
+          volumeMounts: [{ name: app, mountPath: /app }]
+      volumes: [{ name: app, configMap: { name: shop-app } }]

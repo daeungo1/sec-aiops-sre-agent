@@ -1,0 +1,14 @@
+metadata:
+  name: shop-order-5xx
+spec:
+  incidentPlatform: AzMonitor
+  isEnabled: true
+  priorities:
+  - Sev0
+  - Sev1
+  titleContains: order-api
+  handlingAgent: incident-analyzer
+  agentMode: review
+  maxAutomatedInvestigationAttempts: 1
+  mergeEnabled: true
+  mergeWindowHours: 1
