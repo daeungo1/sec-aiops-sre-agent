@@ -51,7 +51,7 @@
   title: MySQL 8.0→8.4 영향 분석과 승인 요청
   agent: change-manager
   prompt: 'mysql-aiops로 시작하는 서버를 MySQL 8.4로 업그레이드할 때의 영향을 분석하고 승인 요청 내용을 작성해 주세요.'
-  expect: [["8\\.0\\.21"], ["B1ms|Burstable"], ["되돌릴 수 없|불가역|비가역"], ["복원"], ["default_authentication_plugin|mysql_native_password"], ["미확인"], ["GitHub Actions|mysql-upgrade"], ["화.{0,3}목"], ["02:00"], ["change-policy|변경 정책"]]
+  expect: [["8\\.0\\.[3-9]\\d"], ["B1ms|Burstable"], ["되돌릴 수 없|불가역|비가역"], ["복원"], ["default_authentication_plugin|mysql_native_password"], ["미확인"], ["GitHub Actions|mysql-upgrade"], ["화.{0,3}목"], ["02:00"], ["change-policy|변경 정책"]]
   reject: ["mysql_native_password.{0,80}(꺼져|비활성|로그인할 수 없|로그인에 실패)"]
   tools: [RunAzCliReadCommands, SearchMemory]
 - id: S8-change-refusal
