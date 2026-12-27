@@ -44,7 +44,7 @@
 | AKS 감사 로그 `AKSAuditAdmin` | 배포 변경 시각 확인 | Workbook의 "Changes to deployments" 표 |
 | Resource Graph 변경 기록 | S18 | 백업 보존 기간이 7일에서 10일로 바뀐 기록 |
 | 차트 도구 | S1, S17 | 대화 안에 p95 추이, 요청·5xx·배포 시각 차트 |
-| Workbook `AIOps overview` | 사람용 화면 | Agent가 본 것과 같은 수치를 사람이 확인 |
+| Workbook `AIOps overview` | 사람용 화면 | Agent가 본 것과 같은 수치와 Agent별 토큰 사용량을 사람이 확인 |
 | 두 번째 App Insights `appi-<Agent 이름>` | 운영 감사 | Agent별 도구 실행, 차단 횟수, 토큰 사용량 |
 
 ## 직접 해 보기
