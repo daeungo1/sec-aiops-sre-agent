@@ -10,7 +10,7 @@
 
 ![전체 아키텍처](docs/images/architecture.svg)
 
-왼쪽의 신호가 들어오면 담당 Agent 1명이 배정되고, 오른쪽 자원을 조회해 원인과 근거를 보고합니다. 변경은 사람이 승인한 뒤 GitHub Actions가 실행합니다.
+왼쪽의 신호가 들어오면 담당 Agent가 배정되고, 오른쪽 자원을 조회해 원인과 근거를 보고합니다. 변경은 사람이 승인한 뒤 GitHub Actions가 실행합니다.
 
 ## 전체 workflow
 
