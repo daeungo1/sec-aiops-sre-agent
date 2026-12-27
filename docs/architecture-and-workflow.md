@@ -15,7 +15,7 @@
 | --- | --- | --- | --- |
 | 1 | 시작 조건 | 알림, 정해진 시각, PR, Slack 질문, 포털 대화 중 하나로 시작합니다. | [Azure Monitor](azure-monitor.md), [Slack](slack-integration.md) |
 | 2 | 담당 배정 | 알림은 **응답 계획**이 이름과 심각도로 배정합니다. 예약 작업과 PR은 담당이 미리 정해져 있습니다. 포털 대화와 Slack 질문은 **기본 Agent**가 내용을 보고 위임합니다. | [응답 계획](../agent/automations/incident-filters) |
-| 3 | Custom agent 6개 | 업무마다 담당 1명이 맡습니다. 필요한 Skill과 도구만 줍니다. | [Agent 6종 구성](six-agents-on-azure.md) |
+| 3 | Custom agent 6개 | 분야마다 담당 1명이 있습니다. 필요한 Skill과 도구만 줍니다. | [Agent 6종 구성](six-agents-on-azure.md) |
 | 4 | 판단 근거 | **지침**은 지킬 원칙, **Skill**은 일하는 순서, **지식 문서**는 팀 기준, **Memory**는 일하며 알게 된 사실입니다. | [SRE Agent 구성](sre-agent-configuration.md) |
 | 5 | 통제와 검사 | 도구 정책과 실행 전 Hook이 쓰기 명령과 비밀값 조회를 막습니다. 답변 전 Hook 2개가 최종 보고서의 비율을 다시 계산하고 근거가 있는지 봅니다. | [통제 구조](sre-agent-configuration.md) |
 | 6 | 조회 대상 | Azure CLI, kubectl, KQL, MCP로 읽습니다. 예외로 알림을 확인 처리하는 역할(Monitoring Contributor)이 있습니다. | [남은 보완점](test-results.md) |
@@ -30,7 +30,7 @@
 | 단계 | 하는 일 | 쓰는 SRE Agent 기능 |
 | --- | --- | --- |
 | 1. 시작 | 신호를 받아 새 대화를 만듭니다. | 응답 계획, 예약 작업, HTTP trigger, 대화 |
-| 2. 배정 | 담당 Agent 1명을 정합니다. | 응답 계획의 담당 Agent, 기본 Agent의 위임 |
+| 2. 배정 | 담당 Agent를 정합니다. 여러 분야를 묻는 질문은 담당 여러 명에게 동시에 맡깁니다. | 응답 계획의 담당 Agent, 기본 Agent의 위임 |
 | 3. 준비 | 지침과 Memory 요약을 읽고 팀 기준을 찾습니다. | Global instructions, 공통 지침, 역할 지침, Memory, 지식 문서 |
 | 4. 조사 | Skill의 순서대로 가설을 확인하거나 제외합니다. 모든 도구 호출은 도구 정책을, Azure CLI와 kubectl 명령은 Hook까지 거칩니다. | Skill, Azure CLI, kubectl, KQL, MCP, 실행 전 Hook, 도구 정책 |
 | 5. 검사 | 계산이 틀리거나 근거가 없으면 보고서를 돌려보냅니다. 비율 오류는 1번, 근거 부족은 최대 2번까지이고, 그 뒤에는 그대로 나갑니다. | Hook `report-numbers`, `report-quality` |
