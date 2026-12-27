@@ -111,6 +111,6 @@ python scripts/deploy_agent.py -g <리소스 그룹> -n <Agent 이름> --only sk
 
 > **주의:** Slack을 연결한 뒤에는 `--slack-channel <채널 ID>`를 항상 붙입니다. 빼고 실행하면 Agent 6개에서 Slack 도구가 빠집니다.
 
-포털에서 먼저 시험한 뒤 파일로 옮기고 PR로 바꾸면 변경 이력이 Git에 남습니다. Memory만 예외입니다. 파일로 배포하지 않고 [요청문](../agent/config/memory-seed.md)을 대화에 붙여 넣어 만듭니다. 새 Agent용(직접 조회해서 채움)과 이미 쓰던 Agent용(기존 내용을 정리) 두 가지가 있습니다.
+포털에서 먼저 시험한 뒤 파일로 옮기고 PR로 바꾸면 변경 이력이 Git에 남습니다. PR을 `main`에 합치면 [워크플로](../README.md#pr을-합치면-agent에-자동-반영)가 Skill과 지침을 Agent에 반영합니다. Memory만 예외입니다. 파일로 배포하지 않고 [요청문](../agent/config/memory-seed.md)을 대화에 붙여 넣어 만듭니다. 새 Agent용(직접 조회해서 채움)과 이미 쓰던 Agent용(기존 내용을 정리) 두 가지가 있습니다.
 
 공식 문서: [Memory와 지식](https://learn.microsoft.com/azure/sre-agent/memory) · [Custom agent](https://learn.microsoft.com/azure/sre-agent/sub-agents) · [Skill](https://learn.microsoft.com/azure/sre-agent/skills) · [Tool과 Skill 상속](https://learn.microsoft.com/azure/sre-agent/default-agent-override-info) · [도구 정책](https://learn.microsoft.com/azure/sre-agent/tool-access-policies) · [Hook](https://learn.microsoft.com/azure/sre-agent/agent-hooks)

@@ -1,5 +1,5 @@
 // GitHub Actions signs in without a stored password (OIDC). One identity for each job, each with only the access that job needs.
-// Both are managed identities in this resource group, so deleting the group removes them.
+// All are managed identities in this resource group, so deleting the group removes them.
 targetScope = 'resourceGroup'
 
 param location string = resourceGroup().location
@@ -10,10 +10,13 @@ param agentName string = 'sre-aiops-demo'
 param repository string
 @description('Also create the identity that can upgrade MySQL servers in this resource group.')
 param allowMySqlUpgrade bool = true
+@description('Also create the identity that applies agent/ to the agent after a merge. It is an administrator of that one agent.')
+param allowAgentDeploy bool = false
 
 var tags = { purpose: 'aiops-sre-agent-test' }
 var issuer = 'https://token.actions.githubusercontent.com'
 var sreAgentStandardUser = '2d84a65a-63b2-4343-bbb6-31105d857bc1'
+var sreAgentAdministrator = 'e79298df-d852-4c6d-84f9-5d13249d1e55'
 
 resource agent 'Microsoft.App/agents@2025-05-01-preview' existing = { name: agentName }
 
@@ -34,6 +37,29 @@ resource reviewAccess 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', sreAgentStandardUser)
     principalId: review.properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+// ---- deploy-agent.yml: administrator of this one agent, and only from the GitHub environment "sre-agent" ----
+// The role can also change the tool policy. Limit the environment to the main branch before you create this identity:
+// the subject names the environment, not the branch, so without that limit any branch could deploy.
+resource deploy 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = if (allowAgentDeploy) {
+  name: 'id-github-deploy-agent'
+  location: location
+  tags: tags
+  resource environment 'federatedIdentityCredentials' = {
+    name: 'environment-sre-agent'
+    properties: { issuer: issuer, subject: 'repo:${repository}:environment:sre-agent', audiences: [ 'api://AzureADTokenExchange' ] }
+  }
+}
+
+resource deployAccess 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (allowAgentDeploy) {
+  name: guid(agent.id, 'id-github-deploy-agent', sreAgentAdministrator)
+  scope: agent
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', sreAgentAdministrator)
+    principalId: deploy!.properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
@@ -97,3 +123,4 @@ resource upgradeAccess 'Microsoft.Authorization/roleAssignments@2022-04-01' = if
 
 output reviewClientId string = review.properties.clientId
 output upgradeClientId string = allowMySqlUpgrade ? upgrade!.properties.clientId : ''
+output deployClientId string = allowAgentDeploy ? deploy!.properties.clientId : ''
