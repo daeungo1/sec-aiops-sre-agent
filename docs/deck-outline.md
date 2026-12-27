@@ -47,7 +47,7 @@
 | 36 | SRE Agent 1개의 월 상시 운영 비용 | 4 AAU × 730시간 × 공개 단가 | [사용량](test-results.md#사용량) |
 | 37 | 착수 전 결정 사항과 단계별 추진안 | 아래 "고객과 정할 것" | 고객 협의 |
 | 38 | 부록: Agent 6종의 질문과 요청 예시 | Agent별 질문 1개, 요청 1개 | 포털 대화로 확인 |
-| 39 | 부록: PR 병합 시 Agent 자동 반영 워크플로 | 동작 순서, 사전 설정, 워크플로 예시 | `scripts/deploy_agent.py`. 명령은 시연 Agent에서 실행해 확인했고 GitHub에서는 아직 실행하지 않음 |
+| 39 | 부록: PR 병합 시 Agent 자동 반영 워크플로 | 동작 순서, 사전 설정, 워크플로 예시 | [`deploy-agent.yml`](../.github/workflows/deploy-agent.yml), [시험 결과](test-results.md#pr-병합-후-자동-반영-시험) |
 
 ## 기존 Agent와 Azure 구성 요소의 대응
 

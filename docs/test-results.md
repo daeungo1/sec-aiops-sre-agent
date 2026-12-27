@@ -186,6 +186,20 @@ Global instructions를 적용하고 Memory를 정리한 뒤, 같은 구성으로
 
 이 밖의 LOW 지적은 GitHub Actions 실행 요약에 있습니다.
 
+## PR 병합 후 자동 반영 시험
+
+2026-12-27에 [`deploy-agent.yml`](../.github/workflows/deploy-agent.yml)을 실제 PR로 시험했습니다. Skill `iac-pr-review`의 안정성 점검 항목 한 줄을 바꾼 [PR #2](https://github.com/daeungo1/sec-aiops-sre-agent/pull/2)입니다.
+
+| 확인한 것 | 결과 |
+| --- | --- |
+| 합치기 전 리뷰 | Code Reviewer가 "백업 해제" 항목이 빠진 것을 찾아 고친 뒤 합침 |
+| [워크플로 실행](https://github.com/daeungo1/sec-aiops-sre-agent/actions/runs/52042368209) | 성공. 병합 후 약 1분에 종료(작업 자체는 36초) |
+| Agent의 내용 | Skill 10개, 공통 지침 2개, Agent 6개, 전역 설정이 저장소와 같음. Slack 도구도 유지 |
+| 새 대화 | Skill을 읽고 바뀐 문장을 그대로 답함 |
+| [다른 브랜치에서 로그인 시도](https://github.com/daeungo1/sec-aiops-sre-agent/actions/runs/52042226030) | GitHub가 환경 `sre-agent` 사용을 거절해 Azure 로그인 전에 중단 |
+
+시험은 한 번 했습니다. 배포 중 일부가 실패했을 때의 동작은 시험하지 않았습니다.
+
 ## MySQL 업그레이드 예행연습
 
 워크플로와 같은 명령을 데이터가 거의 없는 20GB 서버의 사본에 실행했습니다. 원본은 그대로 두었고 사본은 지웠습니다.
