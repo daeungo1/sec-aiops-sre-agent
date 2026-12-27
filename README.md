@@ -89,7 +89,7 @@ python tests/e2e/run.py -g "$RESOURCE_GROUP" -n sre-aiops-demo S6 S7 S10       #
 
 ## GitHub Actions 연결
 
-비밀번호를 저장하지 않고 OIDC로 로그인합니다. 관리 ID 2개는 리소스 그룹 안에 만들어집니다. PR 리뷰용은 Agent 호출만, MySQL 업그레이드용은 이 리소스 그룹의 MySQL 서버만 다룹니다.
+비밀번호를 저장하지 않고 OIDC로 로그인합니다. 관리 ID는 작업마다 따로 있고 리소스 그룹 안에 만들어집니다. PR 리뷰용은 Agent 호출만, MySQL 업그레이드용은 이 리소스 그룹의 MySQL 서버만 다룹니다. Agent 배포용은 이 Agent 1개의 관리자입니다.
 
 ```bash
 # 최근에 만든 저장소는 OIDC subject에 숫자 ID가 들어갑니다. 예전 저장소는 owner/name을 그대로 씁니다.
@@ -102,6 +102,17 @@ az deployment group create -g "$RESOURCE_GROUP" -n aiops-github -f infra/github-
 3. 두 환경에 `upgradeClientId`를 `AZURE_CLIENT_ID`로, `AZURE_TENANT_ID`와 `AZURE_SUBSCRIPTION_ID`도 등록합니다.
 
 운영에서는 예행연습용 리소스 그룹과 관리 ID를 따로 두세요. 이 예제는 두 환경이 같은 관리 ID를 씁니다.
+
+### PR을 합치면 Agent에 자동 반영
+
+[`deploy-agent.yml`](.github/workflows/deploy-agent.yml)은 `agent/config/`나 `agent/tool-permissions.json`이 `main`에서 바뀌면 Skill, 공통 지침, Agent, 전역 설정을 Agent에 반영합니다.
+
+1. 환경 `sre-agent`를 만들어 `main` 브랜치만 허용합니다. **ID를 만들기 전에 먼저 합니다.** 이 제한이 없으면 다른 브랜치에서 워크플로를 고쳐 승인 없이 배포할 수 있습니다.
+2. 위 배포 명령에 `allowAgentDeploy=true`를 더해 배포용 ID를 만듭니다.
+3. 환경 `sre-agent`에 secret `AZURE_CLIENT_ID`(출력된 `deployClientId`), `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `SLACK_CHANNEL_ID`와 변수 `RESOURCE_GROUP`, `AGENT_NAME`을 등록합니다.
+4. 여러 사람이 쓰는 저장소라면 `main`에 승인 없이 합치지 못하도록 브랜치 보호를 켭니다. 이 데모 저장소는 쓰는 사람이 한 명이라 켜지 않았습니다.
+
+이름이 같은 항목을 바꾸기만 하고 지우지는 않습니다. 저장소에서 뺀 항목은 포털에서 지웁니다. 포털에서 직접 고친 내용은 다음 배포 때 저장소 내용으로 바뀝니다.
 
 ## 폴더
 
