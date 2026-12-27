@@ -7,6 +7,8 @@ param workspaceName string
 param aksName string
 @description('Leave empty when MySQL is not deployed.')
 param mysqlName string = ''
+@description('Application Insights of the SRE Agent, created by sre-agent.bicep. The workbook reads token use from it.')
+param agentInsightsName string = 'appi-sre-aiops-demo'
 
 var tags = { purpose: 'aiops-sre-agent-test' }
 
@@ -188,7 +190,7 @@ resource workbook 'Microsoft.Insights/workbooks@2023-06-01' = {
     displayName: 'AIOps overview'
     category: 'workbook'
     sourceId: law.id
-    serializedData: replace(replace(loadTextContent('workbook.json'), '__INSIGHTS__', shopInsights.id), '__WORKSPACE__', law.id)
+    serializedData: replace(replace(replace(loadTextContent('workbook.json'), '__AGENT_INSIGHTS__', resourceId('Microsoft.Insights/components', agentInsightsName)), '__INSIGHTS__', shopInsights.id), '__WORKSPACE__', law.id)
   }
 }
 
