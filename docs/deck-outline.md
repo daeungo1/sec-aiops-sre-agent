@@ -2,7 +2,7 @@
 
 > **TL;DR**
 > - 핵심 메시지: "Agent 6종의 역할을 Azure SRE Agent 1개로 옮길 수 있고, 변경 권한은 사람과 CI/CD에 남는다."
-> - 38장입니다. 표지와 Agenda 2장, 개요 4장, 아키텍처 9장, 세부 구성 7장, 작동 원리 7장, 거버넌스와 실행 계획 7장, 부록 2장이며 이 가운데 5장이 Agenda 구분 페이지입니다. 화면 문구는 명사형이고, 발표자 노트에는 그대로 읽을 수 있는 구어체 스크립트가 있습니다. 전체를 읽으면 약 58분입니다. 30분 발표라면 2, 5, 9, 10, 12, 13, 14, 15, 17, 20, 22, 24, 25, 31, 34, 35, 36번을 고르세요. 모든 시험 수치는 이 저장소의 [시험 결과](test-results.md)나 공식 문서에서 가져왔습니다.
+> - 46장입니다. 표지와 Agenda 2장, 개요 4장, 아키텍처 9장, 세부 구성 7장, 작동 원리 7장, 거버넌스와 실행 계획 7장, 부록 10장이며 이 가운데 5장이 Agenda 구분 페이지입니다. 화면 문구는 명사형이고, 발표자 노트에는 그대로 읽을 수 있는 구어체 스크립트가 있습니다. 본문과 앞쪽 부록(1~38번)을 읽으면 약 58분이고, SRE Agent 기능 소개 부록(39~46번)은 약 14분입니다. 기능 소개 부록은 필요한 장만 골라 쓰세요. 30분 발표라면 2, 5, 9, 10, 12, 13, 14, 15, 17, 20, 22, 24, 25, 31, 34, 35, 36번을 고르세요. 모든 시험 수치는 이 저장소의 [시험 결과](test-results.md)나 공식 문서에서 가져왔습니다.
 > - 고객 이름, 내부 수치, 기존 PoC 결과는 이 공개 저장소에 적지 않습니다. 고객용 파일에서만 채우세요.
 
 기준일: 2026-12-27
@@ -47,6 +47,14 @@
 | 36 | 가이드 repo 기반의 PoC와 Prod 진행 | 가이드 repo 전달, PoC, Prod의 3단계와 CSA 지원 | 이 저장소 |
 | 37 | 부록: Agent 6종의 질문과 요청 예시 | Agent별 질문 1개, 요청 1개 | 포털 대화로 확인 |
 | 38 | 부록: PR 병합 시 Agent 자동 반영 워크플로 | 동작 순서, 사전 설정, 워크플로 예시 | [`deploy-agent.yml`](../.github/workflows/deploy-agent.yml), [시험 결과](test-results.md#pr-병합-후-자동-반영-시험) |
+| 39 | 부록: Microsoft Ignite 2026 신규 기능 10종 | 업무 현장 연결, 클라우드와 Agent 확장, 신원과 데이터 보호. Slack 연동은 Private Preview, 나머지는 Public Preview | [Ignite 2026 발표](https://techcommunity.microsoft.com/blog/appsonazureblog/what%E2%80%99s-new-in-azure-sre-agent-at-microsoft-ignite-2026/4573607) |
+| 40 | 부록: Azure, AWS, GCP를 잇는 통합 장애 조사 | 클라우드별 인증, 도구, 범위, 상태 | [AWS 커넥터](https://sre.azure.com/docs/capabilities/aws-connector), [GCP 커넥터](https://sre.azure.com/docs/capabilities/gcp-connector) |
+| 41 | 부록: A2A 기반의 Agent 간 협업 | 양방향 호출, 읽기 전용 접수, Preview 제약 | [Agent to Agent](https://sre.azure.com/docs/capabilities/agent-to-agent) |
+| 42 | 부록: 온프레미스 자원과 로그의 연결 방법 | 사설 네트워크, 사내 MCP 서버, Azure Arc | [네트워크 연동](https://learn.microsoft.com/azure/sre-agent/network-integration), [하이브리드 구성](https://techcommunity.microsoft.com/blog/appsonazureblog/azure-sre-agent-works-for-hybrid-on-premises-environments/4580108) |
+| 43 | 부록: Live Reports: 대화로 만드는 최신 운영 보고서 | 만드는 순서, 반복 업무 6종과 지표 예시 | [Live Reports](https://learn.microsoft.com/azure/sre-agent/live-reports) |
+| 44 | 부록: 실행 환경 분리와 자격 증명 보호 | 도구 실행 순서, 아웃바운드 네트워크 3가지, 작업 기록 | [보안 개요](https://learn.microsoft.com/azure/sre-agent/security-overview), [작업 기록](https://learn.microsoft.com/azure/sre-agent/audit-agent-actions) |
+| 45 | 부록: 기존 기업 보안 체계로의 통합 관리 | Entra Agent ID, Agent 365, Defender와 Purview, 고객 관리형 키 | [Agent ID](https://learn.microsoft.com/azure/sre-agent/agent-identity), [고객 관리형 키](https://sre.azure.com/docs/tutorials/agent-config/configure-customer-managed-keys) |
+| 46 | 부록: 공개된 도입 효과와 체험 조건 | 공개 고객 사례 3건, Microsoft 내부 활용, 상시 요금 면제 조건 | [InEight](https://www.microsoft.com/en/customers/story/27531-ineight-technology-azure), [Provation](https://www.microsoft.com/en/customers/story/27674-provation-software-azure), [Zafin](https://techcommunity.microsoft.com/blog/appsonazureblog/a-paradigm-shift-in-cloud-operations-with-azure-sre-agent/4533244), [Microsoft 활용](https://techcommunity.microsoft.com/blog/azureinfrastructureblog/advancing-agentic-operations-on-azure-at-ignite-2026/4573831), [요금](https://learn.microsoft.com/azure/sre-agent/pricing-billing) |
 
 ## 기존 Agent와 Azure 구성 요소의 대응
 
