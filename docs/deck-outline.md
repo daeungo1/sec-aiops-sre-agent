@@ -17,7 +17,7 @@
 | 6 | 고객의 업무 지식과 플랫폼 기능의 역할 분담 | 고객이 준비할 것과 제품이 제공하는 것 | 제품 소개 자료 |
 | 7 | **아키텍처** | Agenda 구분 페이지 |  |
 | 8 | Azure SRE Agent End-to-End 아키텍처 | 시작점, 엔진, 맥락, 통제 | 제품 소개 자료 |
-| 9 | 기존 AIOps Agent 6종과 Azure 구성의 1:1 대응 | 시작 조건, 핵심 로직, 결과물 | [6종 구성 방법](six-agents-on-azure.md) |
+| 9 | 기존 AIOps Agent 6종과 Azure 구성의 1:1 대응 | 역할, 설명, 시작 조건(예시) | [6종 구성 방법](six-agents-on-azure.md) |
 | 10 | AIOps Agent 6종의 Azure 전체 아키텍처 | 시작 조건, SRE Agent, 조회 대상, 변경 경로의 개념 | 배포한 Bicep |
 | 11 | 구성 요소 7개 영역의 연결 구조 | [architecture.svg](images/architecture.svg)와 같은 구조 | [아키텍처와 workflow](architecture-and-workflow.md) |
 | 12 | 신호 접수부터 변경과 학습까지 7단계 | [workflow.svg](images/workflow.svg)와 같은 구조 | S1 |
